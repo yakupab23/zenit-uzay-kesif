@@ -4,15 +4,950 @@
      - Tablet:    @media (min-width: 600px)
      - Masaüstü:  @media (min-width: 1024px)
 
-   İçindekiler (sonraki adımlarda doldurulacak):
+   İçindekiler:
      1. Değişkenler (:root) ve aydınlık tema
      2. Sıfırlama ve temel öğeler
      3. Tipografi
      4. Yıldız arka planı
-     5. Üst bölüm (header), menü ve hamburger
-     6. Ortak bileşenler (düğme, kart, etiket, hata kutusu)
-     7. Sayfalara özel bölümler
-     8. Alt bölüm (footer)
-     9. Medya sorguları
-    10. Hareket azaltma (prefers-reduced-motion)
+     5. Yardımcı sınıflar
+     6. Üst bölüm (header), menü ve hamburger
+     7. Ortak bileşenler (düğme, HUD çerçeve)
+     8. Sayfa bölümleri
+     9. Alt bölüm (footer)
+    10. Medya sorguları: tablet (600px)
+    11. Medya sorguları: masaüstü (1024px)
+    12. Hareket azaltma (prefers-reduced-motion)
    ========================================================= */
+
+
+/* ---------------------------------------------------------
+   1. DEĞİŞKENLER (:root) VE AYDINLIK TEMA
+   Varsayılan tema karanlık. <html data-theme="light"> olunca
+   aşağıdaki [data-theme="light"] bloğu renkleri değiştirir.
+   --------------------------------------------------------- */
+:root {
+  /* Zemin ve yüzeyler */
+  --renk-zemin: #070a1f;
+  --renk-zemin-koyu: #04050f;
+  --renk-bulutsu-mor: rgba(168, 85, 247, 0.22);
+  --renk-bulutsu-camgobegi: rgba(60, 240, 255, 0.12);
+  --renk-yuzey: rgba(255, 255, 255, 0.05);
+  --renk-yuzey-guclu: rgba(10, 14, 38, 0.78);
+  --renk-panel: rgba(7, 10, 31, 0.97);   /* açılır menü gibi neredeyse opak paneller */
+  --renk-kenar: rgba(255, 255, 255, 0.12);
+  --renk-kenar-vurgulu: rgba(60, 240, 255, 0.45);
+
+  /* Metin */
+  --renk-metin: #eef2ff;
+  --renk-metin-soluk: #a9b1d8;
+
+  /* Vurgular */
+  --renk-camgobegi: #3cf0ff;
+  --renk-mor: #a855f7;
+  --renk-pembe: #f472b6;
+  --renk-turuncu: #ff8a3d;
+  --renk-dugme-metni: #04050f;   /* camgöbeği düğme üstündeki yazı */
+
+  /* Yıldızlar */
+  --renk-yildiz: rgba(255, 255, 255, 0.9);
+  --renk-yildiz-soluk: rgba(200, 220, 255, 0.55);
+
+  /* Yazı tipleri */
+  --yazi-baslik: "Syne", "Segoe UI", sans-serif;
+  --yazi-govde: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --yazi-veri: "JetBrains Mono", "Consolas", monospace;
+
+  /* Yazı boyutları (ekrana göre akışkan) */
+  --boyut-kucuk: 0.875rem;
+  --boyut-govde: 1rem;
+  --boyut-h3: clamp(1.15rem, 1rem + 0.6vw, 1.4rem);
+  --boyut-h2: clamp(1.6rem, 1.2rem + 2vw, 2.5rem);
+  /* En uzun başlık "GEZEGENLER" ≈ 11.7em genişliğinde; ekrana sığsın diye vw'ye bağlı */
+  --boyut-h1: clamp(1.5rem, 8vw - 0.25rem, 6rem);
+
+  /* Boşluklar */
+  --bosluk-1: 0.25rem;
+  --bosluk-2: 0.5rem;
+  --bosluk-3: 1rem;
+  --bosluk-4: 1.5rem;
+  --bosluk-5: 2.5rem;
+  --bosluk-6: 4rem;
+  --kenar-boslugu: 1rem;           /* sayfa kenarındaki boşluk */
+  --icerik-genisligi: 1200px;
+  --ust-yukseklik: 4rem;           /* header yüksekliği */
+
+  /* Biçim */
+  --kose-kucuk: 0.5rem;
+  --kose: 1rem;
+  --golge-parlama: 0 0 24px rgba(60, 240, 255, 0.35);
+  --cam-bulaniklik: 6px;           /* telefonda hafif; masaüstünde artar */
+
+  /* Geçişler */
+  --gecis-hizli: 160ms ease;
+  --gecis: 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --renk-zemin: #eef1fa;
+  --renk-zemin-koyu: #dfe4f3;
+  --renk-bulutsu-mor: rgba(124, 58, 237, 0.12);
+  --renk-bulutsu-camgobegi: rgba(8, 145, 178, 0.10);
+  --renk-yuzey: rgba(255, 255, 255, 0.65);
+  --renk-yuzey-guclu: rgba(255, 255, 255, 0.88);
+  --renk-panel: rgba(244, 246, 252, 0.98);
+  --renk-kenar: rgba(13, 16, 48, 0.12);
+  --renk-kenar-vurgulu: rgba(8, 145, 178, 0.5);
+
+  --renk-metin: #0d1030;
+  --renk-metin-soluk: #474e74;
+
+  /* Açık zeminde okunabilsin diye vurgular koyulaştırıldı */
+  --renk-camgobegi: #0e7490;
+  --renk-mor: #7c3aed;
+  --renk-pembe: #be185d;
+  --renk-turuncu: #c2410c;
+  --renk-dugme-metni: #ffffff;
+
+  --renk-yildiz: rgba(13, 16, 48, 0.28);
+  --renk-yildiz-soluk: rgba(13, 16, 48, 0.16);
+
+  --golge-parlama: 0 6px 20px rgba(14, 116, 144, 0.25);
+
+  color-scheme: light;
+}
+
+
+/* ---------------------------------------------------------
+   2. SIFIRLAMA VE TEMEL ÖĞELER
+   --------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Sabit header bağlantılı başlıkların üstünü örtmesin */
+  scroll-padding-top: calc(var(--ust-yukseklik) + var(--bosluk-3));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--yazi-govde);
+  font-size: var(--boyut-govde);
+  line-height: 1.65;
+  color: var(--renk-metin);
+  /* Bulutsu parıltıları + derin uzay zemini */
+  background-color: var(--renk-zemin);
+  background-image:
+    radial-gradient(60rem 40rem at 85% -10%, var(--renk-bulutsu-mor), transparent 70%),
+    radial-gradient(50rem 35rem at -10% 40%, var(--renk-bulutsu-camgobegi), transparent 70%),
+    linear-gradient(180deg, var(--renk-zemin) 0%, var(--renk-zemin-koyu) 100%);
+  background-attachment: fixed;
+  transition: background-color var(--gecis), color var(--gecis);
+}
+
+main {
+  flex: 1;
+  width: min(100% - 2 * var(--kenar-boslugu), var(--icerik-genisligi));
+  margin-inline: auto;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+ul[class],
+ol[class] {
+  list-style: none;
+  padding: 0;
+}
+
+a {
+  color: var(--renk-camgobegi);
+  text-underline-offset: 0.2em;
+  transition: color var(--gecis-hizli);
+}
+
+a:hover {
+  color: var(--renk-pembe);
+}
+
+/* Klavyeyle gezinirken belirgin odak çerçevesi */
+:focus-visible {
+  outline: 2px solid var(--renk-camgobegi);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--renk-mor);
+  color: #fff;
+}
+
+
+/* ---------------------------------------------------------
+   3. TİPOGRAFİ
+   --------------------------------------------------------- */
+h1,
+h2,
+h3 {
+  font-family: var(--yazi-baslik);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--boyut-h1);
+  font-weight: 800;
+  text-transform: uppercase;
+  overflow-wrap: break-word;   /* yine de taşarsa kelimeyi böl */
+}
+
+h2 {
+  font-size: var(--boyut-h2);
+  font-weight: 700;
+}
+
+h3 {
+  font-size: var(--boyut-h3);
+  font-weight: 700;
+}
+
+p {
+  max-width: 65ch;
+  text-wrap: pretty;
+}
+
+/* Başlıkların üstündeki küçük HUD etiketi: "[ GÜNEŞ SİSTEMİ ]" */
+.ust-etiket {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  margin-bottom: var(--bosluk-3);
+  font-family: var(--yazi-veri);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--renk-camgobegi);
+}
+
+.ust-etiket::before,
+.ust-etiket::after {
+  color: var(--renk-metin-soluk);
+}
+
+.ust-etiket::before {
+  content: "[";
+}
+
+.ust-etiket::after {
+  content: "]";
+}
+
+/* Bilgilendirme notu (ör. haberlerin İngilizce olduğu) */
+.not {
+  display: inline-block;
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border-left: 3px solid var(--renk-mor);
+  background: var(--renk-yuzey);
+  font-size: var(--boyut-kucuk);
+  color: var(--renk-metin-soluk);
+}
+
+
+/* ---------------------------------------------------------
+   4. YILDIZ ARKA PLANI (yalnızca CSS)
+   body::before → küçük, yoğun yıldızlar (yavaş kayar)
+   body::after  → daha büyük, seyrek, göz kırpan yıldızlar
+   Her katman yüksekliğinin iki katı; yarısı kadar kayıp
+   başa döndüğü için dikiş yeri görünmez.
+   --------------------------------------------------------- */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0 0 -100% 0;         /* ekranın iki katı yükseklik */
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+
+body::before {
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, var(--renk-yildiz), transparent),
+    radial-gradient(1px 1px at 140px 80px, var(--renk-yildiz-soluk), transparent),
+    radial-gradient(1px 1px at 90px 160px, var(--renk-yildiz), transparent),
+    radial-gradient(1px 1px at 200px 210px, var(--renk-yildiz-soluk), transparent),
+    radial-gradient(1px 1px at 60px 240px, var(--renk-yildiz-soluk), transparent);
+  background-size: 240px 260px;
+  animation: yildiz-kaymasi 180s linear infinite;
+}
+
+body::after {
+  background-image:
+    radial-gradient(1.5px 1.5px at 50px 120px, var(--renk-yildiz), transparent),
+    radial-gradient(2px 2px at 310px 40px, var(--renk-camgobegi), transparent),
+    radial-gradient(1.5px 1.5px at 420px 300px, var(--renk-yildiz), transparent),
+    radial-gradient(2px 2px at 180px 380px, var(--renk-mor), transparent);
+  background-size: 480px 440px;
+  opacity: 0.8;
+  animation:
+    yildiz-kaymasi 260s linear infinite,
+    goz-kirpma 6s ease-in-out infinite alternate;
+}
+
+@keyframes yildiz-kaymasi {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-50%); }
+}
+
+@keyframes goz-kirpma {
+  from { opacity: 0.35; }
+  to   { opacity: 0.9; }
+}
+
+
+/* ---------------------------------------------------------
+   5. YARDIMCI SINIFLAR
+   --------------------------------------------------------- */
+/* Ekranda görünmez, ekran okuyucu okur */
+.gorsel-gizli {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* "İçeriğe atla": yalnızca klavyeyle odaklanınca görünür */
+.atla-baglantisi {
+  position: absolute;
+  top: var(--bosluk-2);
+  left: var(--bosluk-2);
+  z-index: 100;
+  padding: var(--bosluk-2) var(--bosluk-3);
+  border-radius: var(--kose-kucuk);
+  background: var(--renk-camgobegi);
+  color: var(--renk-dugme-metni);
+  font-weight: 700;
+  transform: translateY(-200%);
+  transition: transform var(--gecis-hizli);
+}
+
+.atla-baglantisi:focus {
+  transform: translateY(0);
+  color: var(--renk-dugme-metni);
+}
+
+
+/* ---------------------------------------------------------
+   6. ÜST BÖLÜM (HEADER), MENÜ VE HAMBURGER
+   Telefon ve tablette (1024px altı) menü hamburger ile açılır.
+   JS çalışınca <html> öğesine "js" sınıfı eklenir; menü ancak
+   o zaman gizlenir. JS yoksa menü her zaman görünür kalır.
+   --------------------------------------------------------- */
+.site-ust {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--renk-kenar);
+  background: var(--renk-yuzey-guclu);
+}
+
+/* Buzlu cam yalnızca destekleyen tarayıcılarda */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .site-ust {
+    background: color-mix(in srgb, var(--renk-yuzey-guclu) 70%, transparent);
+    -webkit-backdrop-filter: blur(var(--cam-bulaniklik)) saturate(140%);
+    backdrop-filter: blur(var(--cam-bulaniklik)) saturate(140%);
+  }
+}
+
+.site-ust__ic {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--bosluk-3);
+  width: min(100% - 2 * var(--kenar-boslugu), var(--icerik-genisligi));
+  min-height: var(--ust-yukseklik);
+  margin-inline: auto;
+}
+
+/* Logo */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  margin-right: auto;
+  font-family: var(--yazi-baslik);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--renk-metin);
+  text-decoration: none;
+}
+
+.logo strong {
+  font-weight: 800;
+  color: var(--renk-camgobegi);
+}
+
+.logo:hover {
+  color: var(--renk-metin);
+}
+
+/* Logodaki küçük halkalı gezegen (CSS ile) */
+.logo__isaret {
+  position: relative;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--renk-camgobegi), var(--renk-mor));
+  transition: transform var(--gecis);
+}
+
+.logo__isaret::after {
+  content: "";
+  position: absolute;
+  inset: 35% -35%;
+  border: 1.5px solid var(--renk-camgobegi);
+  border-radius: 50%;
+  transform: rotate(-20deg);
+}
+
+.logo:hover .logo__isaret {
+  transform: rotate(25deg) scale(1.08);
+}
+
+/* Sağdaki düğme grubu */
+.site-ust__dugmeler {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+}
+
+/* Tema ve hamburger düğmelerinin ortak görünümü */
+.tema-dugmesi,
+.menu-dugmesi {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--renk-kenar);
+  border-radius: 50%;
+  background: var(--renk-yuzey);
+  color: var(--renk-metin);
+  transition: border-color var(--gecis-hizli), color var(--gecis-hizli), transform var(--gecis-hizli);
+}
+
+.tema-dugmesi:hover,
+.menu-dugmesi:hover {
+  border-color: var(--renk-kenar-vurgulu);
+  color: var(--renk-camgobegi);
+}
+
+.tema-dugmesi:active,
+.menu-dugmesi:active {
+  transform: scale(0.94);
+}
+
+/* Hamburger: üç çizgi; açıkken X olur */
+.menu-dugmesi {
+  display: none;                /* JS yoksa gerek yok */
+  align-content: center;
+  gap: 4px;
+}
+
+.js .menu-dugmesi {
+  display: inline-grid;
+}
+
+.menu-dugmesi__cizgi {
+  display: block;
+  width: 1.1rem;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--gecis), opacity var(--gecis-hizli);
+}
+
+.menu-dugmesi[aria-expanded="true"] .menu-dugmesi__cizgi:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.menu-dugmesi[aria-expanded="true"] .menu-dugmesi__cizgi:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-dugmesi[aria-expanded="true"] .menu-dugmesi__cizgi:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* Menü: JS yokken logonun altında satır olarak görünür */
+.ana-menu {
+  order: 3;
+  width: 100%;
+  padding-bottom: var(--bosluk-2);
+}
+
+.ana-menu__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-1) var(--bosluk-3);
+}
+
+/* JS varken: header'ın altına açılan panel */
+.js .ana-menu {
+  position: absolute;
+  top: 100%;
+  left: calc(-1 * var(--kenar-boslugu));
+  right: calc(-1 * var(--kenar-boslugu));
+  padding: var(--bosluk-3) var(--kenar-boslugu) var(--bosluk-4);
+  border-bottom: 1px solid var(--renk-kenar);
+  background: var(--renk-panel);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.75rem);
+  transition: opacity var(--gecis), transform var(--gecis), visibility 0s linear 280ms;
+}
+
+.js .ana-menu.ana-menu--acik {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity var(--gecis), transform var(--gecis), visibility 0s;
+}
+
+.js .ana-menu__liste {
+  flex-direction: column;
+  gap: var(--bosluk-1);
+}
+
+.ana-menu a {
+  position: relative;
+  display: block;
+  padding: var(--bosluk-2) 0;
+  font-weight: 600;
+  color: var(--renk-metin-soluk);
+  text-decoration: none;
+}
+
+/* Bağlantının altında soldan sağa açılan çizgi */
+.ana-menu a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.25rem;
+  height: 2px;
+  background: linear-gradient(90deg, var(--renk-camgobegi), var(--renk-mor));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--gecis);
+}
+
+.ana-menu a:hover,
+.ana-menu a:focus-visible,
+.ana-menu a[aria-current="page"] {
+  color: var(--renk-metin);
+}
+
+.ana-menu a:hover::after,
+.ana-menu a:focus-visible::after,
+.ana-menu a[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+
+/* ---------------------------------------------------------
+   7. ORTAK BİLEŞENLER
+   --------------------------------------------------------- */
+/* Düğmeler */
+.dugme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bosluk-2);
+  min-height: 2.75rem;
+  padding: 0.65rem 1.35rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform var(--gecis-hizli), box-shadow var(--gecis), background-color var(--gecis-hizli), border-color var(--gecis-hizli), color var(--gecis-hizli);
+}
+
+.dugme:hover {
+  transform: translateY(-2px);
+}
+
+.dugme:active {
+  transform: translateY(0);
+}
+
+.dugme--birincil {
+  background: var(--renk-camgobegi);
+  color: var(--renk-dugme-metni);
+}
+
+.dugme--birincil:hover,
+.dugme--birincil:focus-visible {
+  color: var(--renk-dugme-metni);
+  box-shadow: var(--golge-parlama);
+}
+
+.dugme--ikincil {
+  border-color: var(--renk-kenar);
+  background: var(--renk-yuzey);
+  color: var(--renk-metin);
+}
+
+.dugme--ikincil:hover,
+.dugme--ikincil:focus-visible {
+  border-color: var(--renk-kenar-vurgulu);
+  color: var(--renk-camgobegi);
+}
+
+/* HUD çerçeve: köşelerde ince camgöbeği köşebentler */
+.hud-cerceve {
+  position: relative;
+  border: 1px solid var(--renk-kenar);
+  border-radius: var(--kose);
+  background: var(--renk-yuzey);
+}
+
+.hud-cerceve::before,
+.hud-cerceve::after {
+  content: "";
+  position: absolute;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--renk-camgobegi);
+  pointer-events: none;
+}
+
+.hud-cerceve::before {
+  top: -1px;
+  left: -1px;
+  border-right: 0;
+  border-bottom: 0;
+  border-top-left-radius: var(--kose);
+}
+
+.hud-cerceve::after {
+  right: -1px;
+  bottom: -1px;
+  border-left: 0;
+  border-top: 0;
+  border-bottom-right-radius: var(--kose);
+}
+
+
+/* ---------------------------------------------------------
+   8. SAYFA BÖLÜMLERİ
+   (Kartlar, filtreler vb. ilgili sayfanın adımında eklenecek.)
+   --------------------------------------------------------- */
+/* Ana sayfa giriş bölümü */
+.giris {
+  padding-block: var(--bosluk-6) var(--bosluk-5);
+}
+
+.giris h1 {
+  font-size: clamp(2.5rem, 12vw, 7.5rem);   /* kısa kelimeler, daha iri */
+  background: linear-gradient(100deg, var(--renk-metin) 30%, var(--renk-camgobegi) 70%, var(--renk-mor));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.giris__metin {
+  margin-top: var(--bosluk-4);
+  font-size: 1.1rem;
+  color: var(--renk-metin-soluk);
+}
+
+.giris__dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-3);
+  margin-top: var(--bosluk-5);
+}
+
+/* Alt sayfaların başlık bölümü */
+.sayfa-basi {
+  padding-block: var(--bosluk-5) var(--bosluk-4);
+}
+
+.sayfa-basi h1 {
+  margin-bottom: var(--bosluk-3);
+}
+
+.sayfa-basi p:not(.ust-etiket) {
+  color: var(--renk-metin-soluk);
+}
+
+/* Genel içerik bölümü */
+.bolum {
+  padding-block: var(--bosluk-5);
+}
+
+.bolum > h2 {
+  margin-bottom: var(--bosluk-4);
+}
+
+.bolum__baglanti {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  margin-top: var(--bosluk-3);
+  font-family: var(--yazi-veri);
+  font-size: var(--boyut-kucuk);
+  text-decoration: none;
+}
+
+.bolum__baglanti::after {
+  content: "→";
+  transition: transform var(--gecis-hizli);
+}
+
+.bolum__baglanti:hover::after,
+.bolum__baglanti:focus-visible::after {
+  transform: translateX(4px);
+}
+
+/* Sayfa sonundaki çağrı bandı */
+.cagri {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bosluk-3);
+  margin-block: var(--bosluk-5) var(--bosluk-6);
+  padding: var(--bosluk-5) var(--bosluk-4);
+  border: 1px solid var(--renk-kenar);
+  border-radius: var(--kose);
+  background:
+    linear-gradient(135deg, var(--renk-bulutsu-mor), transparent 60%),
+    var(--renk-yuzey);
+}
+
+.cagri p {
+  color: var(--renk-metin-soluk);
+}
+
+
+/* ---------------------------------------------------------
+   9. ALT BÖLÜM (FOOTER)
+   --------------------------------------------------------- */
+.site-alt {
+  margin-top: var(--bosluk-6);
+  border-top: 1px solid var(--renk-kenar);
+  background: var(--renk-yuzey);
+  font-size: var(--boyut-kucuk);
+  color: var(--renk-metin-soluk);
+}
+
+.site-alt__ic {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--bosluk-4);
+  width: min(100% - 2 * var(--kenar-boslugu), var(--icerik-genisligi));
+  margin-inline: auto;
+  padding-block: var(--bosluk-5);
+}
+
+.site-alt__logo {
+  margin-bottom: var(--bosluk-2);
+  font-family: var(--yazi-baslik);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--renk-metin);
+}
+
+.site-alt__logo strong {
+  font-weight: 800;
+  color: var(--renk-camgobegi);
+}
+
+.site-alt__menu ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bosluk-2) var(--bosluk-4);
+  padding: 0;
+  list-style: none;
+}
+
+.site-alt__menu a,
+.site-alt__kaynaklar a,
+.site-alt__alt-satir a {
+  color: var(--renk-metin-soluk);
+}
+
+.site-alt__menu a:hover,
+.site-alt__kaynaklar a:hover,
+.site-alt__alt-satir a:hover,
+.site-alt__menu a:focus-visible,
+.site-alt__kaynaklar a:focus-visible,
+.site-alt__alt-satir a:focus-visible {
+  color: var(--renk-camgobegi);
+}
+
+.site-alt__kaynaklar {
+  font-family: var(--yazi-veri);
+  font-size: 0.8rem;
+}
+
+.site-alt__alt-satir {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--bosluk-2);
+  width: min(100% - 2 * var(--kenar-boslugu), var(--icerik-genisligi));
+  margin-inline: auto;
+  padding-block: var(--bosluk-3);
+  border-top: 1px solid var(--renk-kenar);
+  font-family: var(--yazi-veri);
+  font-size: 0.8rem;
+}
+
+
+/* ---------------------------------------------------------
+   10. TABLET (600px ve üstü)
+   --------------------------------------------------------- */
+@media (min-width: 600px) {
+  :root {
+    --kenar-boslugu: 2rem;
+    --cam-bulaniklik: 10px;
+  }
+
+  .giris {
+    padding-block: 6rem var(--bosluk-6);
+  }
+
+  .cagri {
+    padding: var(--bosluk-6) var(--bosluk-5);
+  }
+
+  .site-alt__ic {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .site-alt__hakkinda {
+    grid-column: 1 / -1;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   11. MASAÜSTÜ (1024px ve üstü)
+   Hamburger gizlenir, menü header içinde yatay durur.
+   --------------------------------------------------------- */
+@media (min-width: 1024px) {
+  :root {
+    --ust-yukseklik: 4.5rem;
+    --cam-bulaniklik: 14px;
+  }
+
+  .site-ust__ic {
+    flex-wrap: nowrap;
+    gap: var(--bosluk-5);
+  }
+
+  .logo {
+    margin-right: 0;
+  }
+
+  /* JS olsun olmasın menü aynı görünür */
+  .ana-menu,
+  .js .ana-menu {
+    position: static;
+    order: 0;
+    width: auto;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
+  .ana-menu__liste,
+  .js .ana-menu__liste {
+    flex-direction: row;
+    gap: var(--bosluk-4);
+  }
+
+  .js .menu-dugmesi {
+    display: none;
+  }
+
+  .site-alt__ic {
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: var(--bosluk-5);
+  }
+
+  .site-alt__hakkinda {
+    grid-column: auto;
+  }
+
+  .site-alt__menu ul {
+    flex-direction: column;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   12. HAREKET AZALTMA
+   Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse
+   animasyonlar durur, geçişler neredeyse anlık olur.
+   --------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
