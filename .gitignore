@@ -8,3 +8,6 @@ plan.md
 Thumbs.db
 desktop.ini
 *.log
+
+# Orijinal yüksek çözünürlüklü logo (kaynak dosya); sitede img/logo.webp kullanılır
+img/logo.png
