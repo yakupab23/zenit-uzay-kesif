@@ -1,5 +1,5 @@
 /* =========================================================
-   Uzay Keşif: tek stil dosyası
+   Zenit: tek stil dosyası
    Mobil öncelikli. Kırılma noktaları (her yerde aynı):
      - Tablet:    @media (min-width: 600px)
      - Masaüstü:  @media (min-width: 1024px)
@@ -415,43 +415,33 @@ body::after {
   align-items: center;
   gap: var(--bosluk-2);
   margin-right: auto;
-  font-family: var(--yazi-baslik);
-  font-size: 1.2rem;
-  font-weight: 600;
   color: var(--renk-metin);
   text-decoration: none;
-}
-
-.logo strong {
-  font-weight: 800;
-  color: var(--renk-camgobegi);
 }
 
 .logo:hover {
   color: var(--renk-metin);
 }
 
-/* Logodaki küçük halkalı gezegen (CSS ile) */
-.logo__isaret {
-  position: relative;
-  width: 1.4rem;
-  height: 1.4rem;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--renk-camgobegi), var(--renk-mor));
+/* Logo simgesi (img/logo.webp, 120×72; ekranda yarı boyutta → keskin) */
+.logo__simge {
+  width: auto;
+  height: 2.25rem;
   transition: transform var(--gecis);
 }
 
-.logo__isaret::after {
-  content: "";
-  position: absolute;
-  inset: 35% -35%;
-  border: 1.5px solid var(--renk-camgobegi);
-  border-radius: 50%;
-  transform: rotate(-20deg);
+.logo:hover .logo__simge,
+.logo:focus-visible .logo__simge {
+  transform: rotate(-8deg) scale(1.06);
 }
 
-.logo:hover .logo__isaret {
-  transform: rotate(25deg) scale(1.08);
+/* Site adı: Syne ile metin */
+.logo__yazi {
+  font-family: var(--yazi-baslik);
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
 
 /* Sağdaki düğme grubu */
@@ -930,14 +920,10 @@ body::after {
 .site-alt__logo {
   margin-bottom: var(--bosluk-2);
   font-family: var(--yazi-baslik);
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--renk-metin);
-}
-
-.site-alt__logo strong {
+  font-size: 1.4rem;
   font-weight: 800;
-  color: var(--renk-camgobegi);
+  letter-spacing: 0.02em;
+  color: var(--renk-metin);
 }
 
 .site-alt__menu ul {
