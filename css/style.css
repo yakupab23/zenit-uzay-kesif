@@ -1,0 +1,18 @@
+/* =========================================================
+   Uzay Keşif: tek stil dosyası
+   Mobil öncelikli. Kırılma noktaları (her yerde aynı):
+     - Tablet:    @media (min-width: 600px)
+     - Masaüstü:  @media (min-width: 1024px)
+
+   İçindekiler (sonraki adımlarda doldurulacak):
+     1. Değişkenler (:root) ve aydınlık tema
+     2. Sıfırlama ve temel öğeler
+     3. Tipografi
+     4. Yıldız arka planı
+     5. Üst bölüm (header), menü ve hamburger
+     6. Ortak bileşenler (düğme, kart, etiket, hata kutusu)
+     7. Sayfalara özel bölümler
+     8. Alt bölüm (footer)
+     9. Medya sorguları
+    10. Hareket azaltma (prefers-reduced-motion)
+   ========================================================= */
