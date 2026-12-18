@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sputnik'ten James Webb'e, uzay araştırmalarının tarihî görevleri zaman çizelgesinde.">
+  <meta name="theme-color" content="#070a1f">
+  <title>Görevler · Uzay Keşif</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/veri.js" defer></script>
+  <script src="js/ortak.js" defer></script>
+  <script src="js/gorevler.js" defer></script>
+</head>
+<body>
+  <a class="atla-baglantisi" href="#ana-icerik">İçeriğe atla</a>
+
+  <header class="site-ust">
+    <div class="site-ust__ic">
+      <a class="logo" href="index.html" aria-label="Uzay Keşif ana sayfa">
+        <span class="logo__isaret" aria-hidden="true"></span>
+        <span class="logo__yazi">Uzay<strong>Keşif</strong></span>
+      </a>
+
+      <nav class="ana-menu" id="ana-menu" aria-label="Ana menü">
+        <ul class="ana-menu__liste">
+          <li><a href="index.html">Ana Sayfa</a></li>
+          <li><a href="gezegenler.html">Gezegenler</a></li>
+          <li><a href="haberler.html">Haberler</a></li>
+          <li><a href="gorevler.html" aria-current="page">Görevler</a></li>
+          <li><a href="iletisim.html">İletişim</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-ust__dugmeler">
+        <button class="tema-dugmesi" id="tema-dugmesi" type="button" aria-label="Aydınlık temaya geç">
+          <svg class="tema-dugmesi__ikon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+            <path fill="currentColor" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          </svg>
+        </button>
+        <button class="menu-dugmesi" id="menu-dugmesi" type="button" aria-controls="ana-menu" aria-expanded="false" aria-label="Menüyü aç">
+          <span class="menu-dugmesi__cizgi" aria-hidden="true"></span>
+          <span class="menu-dugmesi__cizgi" aria-hidden="true"></span>
+          <span class="menu-dugmesi__cizgi" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="ana-icerik">
+      <section class="sayfa-basi" aria-labelledby="sayfa-baslik">
+        <p class="ust-etiket">1957'den bugüne</p>
+        <h1 id="sayfa-baslik">Uzay görevleri</h1>
+        <p>İnsanlığın uzaydaki dönüm noktaları, onlu yıllara ve ajanslara göre süzülebilir bir zaman çizelgesinde.</p>
+      </section>
+
+      <section class="bolum" aria-labelledby="zaman-baslik">
+        <h2 id="zaman-baslik" class="gorsel-gizli">Zaman çizelgesi</h2>
+        <div class="arac-cubugu" id="gorev-arac-cubugu"></div>
+        <p class="sonuc-sayisi" id="gorev-sonuc-sayisi" aria-live="polite"></p>
+        <ol class="zaman-cizelgesi" id="gorev-listesi"></ol>
+      </section>
+  </main>
+
+  <footer class="site-alt">
+    <div class="site-alt__ic">
+      <div class="site-alt__hakkinda">
+        <p class="site-alt__logo">Uzay<strong>Keşif</strong></p>
+        <p>Güneş Sistemi'ni, uzay görevlerini ve güncel uzay haberlerini keşfetmek için hazırlanmış etkileşimli bir site.</p>
+      </div>
+
+      <nav class="site-alt__menu" aria-label="Alt menü">
+        <ul>
+          <li><a href="index.html">Ana Sayfa</a></li>
+          <li><a href="gezegenler.html">Gezegenler</a></li>
+          <li><a href="haberler.html">Haberler</a></li>
+          <li><a href="gorevler.html">Görevler</a></li>
+          <li><a href="iletisim.html">İletişim</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-alt__kaynaklar">
+        <p>Görseller: <a href="https://images.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA</a></p>
+        <p>Haberler: <a href="https://spaceflightnewsapi.net/" target="_blank" rel="noopener noreferrer">Spaceflight News API</a></p>
+      </div>
+    </div>
+
+    <div class="site-alt__alt-satir">
+      <p>© 2026 Yakup Çiçek</p>
+      <a href="https://github.com/yakupab23" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>
