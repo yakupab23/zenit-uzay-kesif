@@ -486,6 +486,23 @@ body::after {
   transform: scale(0.94);
 }
 
+/* Tema ikonları: karanlıkta güneş (aydınlığa geç), aydınlıkta ay */
+.tema-dugmesi__ikon {
+  grid-area: 1 / 1;
+  transition: transform var(--gecis), opacity var(--gecis);
+}
+
+.tema-dugmesi__ikon--ay,
+[data-theme="light"] .tema-dugmesi__ikon--gunes {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+
+[data-theme="light"] .tema-dugmesi__ikon--ay {
+  opacity: 1;
+  transform: none;
+}
+
 /* Hamburger: üç çizgi; açıkken X olur */
 .menu-dugmesi {
   display: none;                /* JS yoksa gerek yok */
@@ -537,6 +554,7 @@ body::after {
   top: 100%;
   left: calc(-1 * var(--kenar-boslugu));
   right: calc(-1 * var(--kenar-boslugu));
+  width: auto;                  /* left + right genişliği belirlesin */
   padding: var(--bosluk-3) var(--kenar-boslugu) var(--bosluk-4);
   border-bottom: 1px solid var(--renk-kenar);
   background: var(--renk-panel);
@@ -772,6 +790,124 @@ body::after {
 
 
 /* ---------------------------------------------------------
+   8b. DURUMLAR: kaydırınca belirme, yükleniyor, hata kutusu
+   --------------------------------------------------------- */
+/* Kaydırınca belirme: yalnızca ortak.js hazırsa gizlenir */
+.belirme-hazir .belir {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition: opacity 700ms ease, transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.belirme-hazir .belir.belir--gorunur {
+  opacity: 1;
+  transform: none;
+}
+
+/* Yükleniyor: parıldayan iskelet kartlar */
+.iskelet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-3);
+  border: 1px solid var(--renk-kenar);
+  border-radius: var(--kose);
+  background: var(--renk-yuzey);
+}
+
+.iskelet__gorsel,
+.iskelet__satir {
+  border-radius: var(--kose-kucuk);
+  background:
+    linear-gradient(90deg, transparent 0%, var(--renk-kenar) 50%, transparent 100%) no-repeat,
+    var(--renk-yuzey);
+  background-size: 200% 100%, auto;
+  animation: iskelet-parlamasi 1.4s ease-in-out infinite;
+}
+
+.iskelet__gorsel {
+  aspect-ratio: 4 / 3;
+  margin-bottom: var(--bosluk-2);
+}
+
+.iskelet__satir {
+  height: 0.8rem;
+}
+
+.iskelet__satir--baslik {
+  width: 60%;
+  height: 1.2rem;
+}
+
+.iskelet__satir--kisa {
+  width: 40%;
+}
+
+@keyframes iskelet-parlamasi {
+  from { background-position: 150% 0, 0 0; }
+  to   { background-position: -50% 0, 0 0; }
+}
+
+/* Hata kutusu (veri.js → Uzay.hataKutusuGoster) */
+.hata-kutusu {
+  grid-column: 1 / -1;            /* ızgara içindeyse tüm satırı kaplasın */
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-3);
+  padding: var(--bosluk-4);
+  border-color: color-mix(in srgb, var(--renk-turuncu) 45%, transparent);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--renk-turuncu) 12%, transparent), transparent 60%),
+    var(--renk-yuzey);
+}
+
+.hata-kutusu::before,
+.hata-kutusu::after {
+  border-color: var(--renk-turuncu);
+}
+
+.hata-kutusu__ikon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid color-mix(in srgb, var(--renk-turuncu) 50%, transparent);
+  border-radius: 50%;
+  color: var(--renk-turuncu);
+}
+
+.hata-kutusu__etiket {
+  font-family: var(--yazi-veri);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--renk-turuncu);
+}
+
+.hata-kutusu__mesaj {
+  margin-top: var(--bosluk-1);
+  font-family: var(--yazi-baslik);
+  font-size: var(--boyut-h3);
+  font-weight: 700;
+}
+
+.hata-kutusu__ipucu {
+  margin-top: var(--bosluk-2);
+  color: var(--renk-metin-soluk);
+}
+
+.hata-kutusu__dugme {
+  margin-top: var(--bosluk-4);
+}
+
+.hata-kutusu__dugme:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+
+/* ---------------------------------------------------------
    9. ALT BÖLÜM (FOOTER)
    --------------------------------------------------------- */
 .site-alt {
@@ -870,6 +1006,13 @@ body::after {
   .site-alt__hakkinda {
     grid-column: 1 / -1;
   }
+
+  .hata-kutusu {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--bosluk-4);
+    padding: var(--bosluk-5);
+  }
 }
 
 
@@ -949,5 +1092,10 @@ body::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .belirme-hazir .belir {
+    opacity: 1;
+    transform: none;
   }
 }
