@@ -1,5 +1,166 @@
 /* =========================================================
    ortak.js: her sayfada çalışan kod
-   Hamburger menü, karanlık/aydınlık tema, kaydırınca belirme animasyonu.
-   (Bu dosya 4. adımda doldurulacak.)
+     1. Hamburger menü (aç/kapat, Esc, dışarı tıklama)
+     2. Karanlık/aydınlık tema (tercih localStorage'da)
+     3. Kaydırınca beliren bölümler (IntersectionObserver)
+   Her parça ayrı başlatılır; biri hata verse bile diğerleri
+   çalışmaya devam eder.
    ========================================================= */
+
+(function () {
+  "use strict";
+
+  const TEMA_ANAHTARI = "uzay-tema";
+  const masaustuSorgusu = window.matchMedia("(min-width: 1024px)");
+  const hareketAzaltSorgusu = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+
+  /* ---------------------------------------------------------
+     1. HAMBURGER MENÜ
+     --------------------------------------------------------- */
+  function menuyuKur() {
+    const menuDugmesi = document.getElementById("menu-dugmesi");
+    const menu = document.getElementById("ana-menu");
+    if (!menuDugmesi || !menu) {
+      return;
+    }
+
+    function menuAcikMi() {
+      return menu.classList.contains("ana-menu--acik");
+    }
+
+    function menuyuAyarla(acilsin) {
+      menu.classList.toggle("ana-menu--acik", acilsin);
+      menuDugmesi.setAttribute("aria-expanded", String(acilsin));
+      menuDugmesi.setAttribute("aria-label", acilsin ? "Menüyü kapat" : "Menüyü aç");
+    }
+
+    // Düğmeye tıklayınca aç/kapat
+    menuDugmesi.addEventListener("click", () => {
+      menuyuAyarla(!menuAcikMi());
+    });
+
+    // Menüdeki bir bağlantıya tıklayınca kapat
+    menu.addEventListener("click", (olay) => {
+      if (olay.target.closest("a")) {
+        menuyuAyarla(false);
+      }
+    });
+
+    // Esc tuşu menüyü kapatır ve odağı düğmeye geri verir
+    document.addEventListener("keydown", (olay) => {
+      if (olay.key === "Escape" && menuAcikMi()) {
+        menuyuAyarla(false);
+        menuDugmesi.focus();
+      }
+    });
+
+    // Menünün dışına tıklayınca kapat
+    document.addEventListener("click", (olay) => {
+      const iceride = menu.contains(olay.target) || menuDugmesi.contains(olay.target);
+      if (menuAcikMi() && !iceride) {
+        menuyuAyarla(false);
+      }
+    });
+
+    // Pencere masaüstü genişliğine büyürse açık kalmasın
+    masaustuSorgusu.addEventListener("change", (olay) => {
+      if (olay.matches) {
+        menuyuAyarla(false);
+      }
+    });
+  }
+
+
+  /* ---------------------------------------------------------
+     2. TEMA (karanlık / aydınlık)
+     Tema <html data-theme="light"> ile değişir; renklerin hepsi
+     CSS değişkenlerinde. İlk uygulama baslangic.js'te yapılır,
+     burada yalnızca düğme bağlanır.
+     --------------------------------------------------------- */
+  function temayiKur() {
+    const temaDugmesi = document.getElementById("tema-dugmesi");
+    if (!temaDugmesi) {
+      return;
+    }
+    const kok = document.documentElement;
+    const temaRengiEtiketi = document.querySelector('meta[name="theme-color"]');
+
+    function aydinlikMi() {
+      return kok.dataset.theme === "light";
+    }
+
+    // Düğmenin ekran okuyucu metnini ve tarayıcı çubuğu rengini güncelle
+    function dugmeyiGuncelle() {
+      const aydinlik = aydinlikMi();
+      temaDugmesi.setAttribute("aria-label", aydinlik ? "Karanlık temaya geç" : "Aydınlık temaya geç");
+      temaDugmesi.setAttribute("title", aydinlik ? "Karanlık tema" : "Aydınlık tema");
+      if (temaRengiEtiketi) {
+        temaRengiEtiketi.setAttribute("content", aydinlik ? "#eef1fa" : "#070a1f");
+      }
+    }
+
+    temaDugmesi.addEventListener("click", () => {
+      if (aydinlikMi()) {
+        delete kok.dataset.theme;
+        Uzay.depo.yaz(TEMA_ANAHTARI, "dark");
+      } else {
+        kok.dataset.theme = "light";
+        Uzay.depo.yaz(TEMA_ANAHTARI, "light");
+      }
+      dugmeyiGuncelle();
+    });
+
+    dugmeyiGuncelle();
+  }
+
+
+  /* ---------------------------------------------------------
+     3. KAYDIRINCA BELİRME
+     "belir" sınıflı öğeler ekrana girince "belir--gorunur"
+     sınıfını alır (CSS'te yumuşakça yukarı kayıp görünür).
+     Dinamik oluşturulan kartlar için Uzay.belirmeyiIzle(oge)
+     kullanılır.
+     --------------------------------------------------------- */
+  function belirmeyiKur() {
+    const kok = document.documentElement;
+    const destekleniyor = "IntersectionObserver" in window;
+
+    // Animasyon istenmiyorsa ya da tarayıcı desteklemiyorsa: hepsini hemen göster
+    if (!destekleniyor || hareketAzaltSorgusu.matches) {
+      Uzay.belirmeyiIzle = (oge) => oge.classList.add("belir--gorunur");
+      document.querySelectorAll(".belir").forEach(Uzay.belirmeyiIzle);
+      return;
+    }
+
+    const gozlemci = new IntersectionObserver((girdiler) => {
+      girdiler.forEach((girdi) => {
+        if (girdi.isIntersecting) {
+          girdi.target.classList.add("belir--gorunur");
+          gozlemci.unobserve(girdi.target);   // bir kez belirmesi yeterli
+        }
+      });
+    }, {
+      rootMargin: "0px 0px -8% 0px",
+      threshold: 0.1
+    });
+
+    Uzay.belirmeyiIzle = (oge) => gozlemci.observe(oge);
+
+    // CSS, öğeleri ancak bu sınıf varken gizler; JS çökerse içerik görünür kalır
+    kok.classList.add("belirme-hazir");
+    document.querySelectorAll(".belir").forEach(Uzay.belirmeyiIzle);
+  }
+
+
+  /* ---------------------------------------------------------
+     BAŞLAT: her parça kendi try/catch'i içinde
+     --------------------------------------------------------- */
+  [menuyuKur, temayiKur, belirmeyiKur].forEach((kurulum) => {
+    try {
+      kurulum();
+    } catch (hata) {
+      console.error(`${kurulum.name} başlatılamadı:`, hata);
+    }
+  });
+})();
