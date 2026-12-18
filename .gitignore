@@ -1,0 +1,10 @@
+# Çalışma notları (depoya gitmez)
+CLAUDE.md
+plan.md
+.claude/
+
+# Sistem ve editör dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
