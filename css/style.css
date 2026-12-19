@@ -1451,6 +1451,61 @@ fieldset.arac-cubugu__alan {
   border-color: color-mix(in srgb, var(--renk-pembe) 45%, transparent);
 }
 
+/* Yalnızca telefon (600px altı): kart yatay olur.
+   Solda kart boyunca uzanan dar "teleskop penceresi" (yıldız üstte,
+   gezegen ortada, sıra no altta), sağda bilgiler. Veriler üç sütun
+   yerine "etiket … değer" satırlarıdır. Dikey kartın yarısından
+   kısa olur. Tablet ve masaüstündeki kart bu bloktan etkilenmez. */
+@media (max-width: 599.98px) {
+  .gezegen-kart {
+    flex-direction: row;
+  }
+
+  .gezegen-kart__gorsel-alani {
+    flex: 0 0 7.5rem;
+    aspect-ratio: auto;
+    min-height: 13rem;
+  }
+
+  .gezegen-kart__gorsel {
+    width: 80%;
+    height: auto;
+  }
+
+  .gezegen-kart__sira {
+    top: auto;
+    bottom: var(--bosluk-3);
+  }
+
+  .gezegen-kart__govde {
+    min-width: 0;
+    padding: var(--bosluk-3) var(--bosluk-4);
+  }
+
+  .gezegen-kart__ad {
+    font-size: 1.4rem;
+  }
+
+  .gezegen-kart__veriler {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+    margin-block: var(--bosluk-1) var(--bosluk-2);
+    padding-top: var(--bosluk-2);
+  }
+
+  .gezegen-kart__veriler .veri-satiri {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--bosluk-2);
+  }
+
+  .gezegen-kart__veriler .veri-satiri__deger {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+}
+
 /* Favori düğmesi: görsel alanının sağ üst köşesinde yıldız.
    Görsel alanı iki temada da koyu olduğu için renkler sabit. */
 .favori-dugmesi {
