@@ -22,10 +22,13 @@
 <body>
   <a class="atla-baglantisi" href="#ana-icerik">İçeriğe atla</a>
 
-  <!-- Süs: katmanlı uzay arka planı. Üç yıldız katmanı kendi hızında
-       süzülür; kaydırınca uzak katman yavaş, yakın katman hızlı kayar
-       (parallax, ortak.js). -->
+  <!-- Süs: katmanlı uzay arka planı. Bulutsu lekeler yavaşça süzülür;
+       üç yıldız katmanı kendi hızında kayar, kaydırınca uzak katman
+       yavaş, yakın katman hızlı hareket eder (parallax, ortak.js). -->
   <div class="uzay-arka" aria-hidden="true">
+    <div class="bulutsu-leke bulutsu-leke--mor"></div>
+    <div class="bulutsu-leke bulutsu-leke--camgobegi"></div>
+    <div class="bulutsu-leke bulutsu-leke--lacivert"></div>
     <div class="yildiz-katmani yildiz-katmani--uzak"></div>
     <div class="yildiz-katmani yildiz-katmani--orta"></div>
     <div class="yildiz-katmani yildiz-katmani--yakin"></div>

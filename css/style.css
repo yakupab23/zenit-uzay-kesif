@@ -32,6 +32,7 @@
   --renk-zemin-koyu: #04050f;
   --renk-bulutsu-mor: rgba(168, 85, 247, 0.22);
   --renk-bulutsu-camgobegi: rgba(60, 240, 255, 0.12);
+  --renk-bulutsu-lacivert: rgba(79, 70, 229, 0.16);
   --renk-yuzey: rgba(255, 255, 255, 0.05);
   --renk-yuzey-guclu: rgba(10, 14, 38, 0.78);
   --renk-panel: rgba(7, 10, 31, 0.97);   /* açılır menü gibi neredeyse opak paneller */
@@ -96,6 +97,7 @@
   --renk-zemin-koyu: #dfe4f3;
   --renk-bulutsu-mor: rgba(124, 58, 237, 0.12);
   --renk-bulutsu-camgobegi: rgba(8, 145, 178, 0.10);
+  --renk-bulutsu-lacivert: rgba(79, 70, 229, 0.08);
   --renk-yuzey: rgba(255, 255, 255, 0.65);
   --renk-yuzey-guclu: rgba(255, 255, 255, 0.88);
   --renk-panel: rgba(244, 246, 252, 0.98);
@@ -151,12 +153,10 @@ body {
   font-size: var(--boyut-govde);
   line-height: 1.65;
   color: var(--renk-metin);
-  /* Bulutsu parıltıları + derin uzay zemini */
+  /* Derin uzay zemini (bulutsu parıltılar .uzay-arka içindeki
+     hareketli lekelerde, bkz. bölüm 4) */
   background-color: var(--renk-zemin);
-  background-image:
-    radial-gradient(60rem 40rem at 85% -10%, var(--renk-bulutsu-mor), transparent 70%),
-    radial-gradient(50rem 35rem at -10% 40%, var(--renk-bulutsu-camgobegi), transparent 70%),
-    linear-gradient(180deg, var(--renk-zemin) 0%, var(--renk-zemin-koyu) 100%);
+  background-image: linear-gradient(180deg, var(--renk-zemin) 0%, var(--renk-zemin-koyu) 100%);
   background-attachment: fixed;
   transition: background-color var(--gecis), color var(--gecis);
   /* Sağdan taşan hero görseli yatay kaydırma çubuğu açmasın.
@@ -391,6 +391,75 @@ p {
 @keyframes goz-kirpma {
   from { opacity: 0.35; }
   to   { opacity: 0.9; }
+}
+
+/* Bulutsu lekeler: yıldızların arkasında, çok yavaş süzülen renk
+   bulutları. Bulanıklık filter: blur ile DEĞİL, kenarı şeffafa inen
+   radial-gradient ile verilir: bir kez çizilir, sonra yalnızca
+   transform değişir (her karede bulanıklık hesabı yok). */
+.bulutsu-leke {
+  --x: 0;
+  --y: 0;
+  --olcek: 1.15;
+  position: absolute;
+  width: var(--boy);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--leke-renk), transparent);
+  will-change: transform;
+  animation: leke-suzulme var(--sure) ease-in-out infinite alternate;
+}
+
+.bulutsu-leke--mor {
+  --leke-renk: var(--renk-bulutsu-mor);
+  --boy: 75vmax;
+  --sure: 48s;
+  --x: -14vmax;
+  --y: 12vmax;
+  top: -32vmax;
+  right: -26vmax;
+}
+
+.bulutsu-leke--camgobegi {
+  --leke-renk: var(--renk-bulutsu-camgobegi);
+  --boy: 65vmax;
+  --sure: 62s;
+  --x: 16vmax;
+  --y: -10vmax;
+  top: 20vh;
+  left: -30vmax;
+}
+
+.bulutsu-leke--lacivert {
+  --leke-renk: var(--renk-bulutsu-lacivert);
+  --boy: 55vmax;
+  --sure: 75s;
+  --x: -18vmax;
+  --y: -14vmax;
+  --olcek: 0.85;
+  bottom: -28vmax;
+  right: 5vw;
+}
+
+@keyframes leke-suzulme {
+  to { transform: translate3d(var(--x), var(--y), 0) scale(var(--olcek)); }
+}
+
+/* Telefon ve dokunmatik ekran (performans): en fazla 2 leke, daha
+   küçük. Lekelerin üstünde buzlu cam da olmaz (bkz. sondaki
+   "Telefon ve dokunmatik ekran" medya sorgusu). */
+@media (max-width: 599.98px), (pointer: coarse) {
+  .bulutsu-leke--lacivert {
+    display: none;
+  }
+
+  .bulutsu-leke--mor {
+    --boy: 60vmax;
+  }
+
+  .bulutsu-leke--camgobegi {
+    --boy: 52vmax;
+  }
 }
 
 
@@ -4366,6 +4435,43 @@ html:has(.gezegen-detay[open]) {
 
   .gezegen-detay__icerik {
     padding: var(--bosluk-5);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   Telefon ve dokunmatik ekran: buzlu cam yok (performans)
+   Arkadaki yıldızlar ve bulutsu lekeler hareket ettiği için buzlu
+   cam (backdrop-filter) her karede yeniden bulanıklaştırılmak zorunda
+   kalırdı; zayıf işlemcide kaydırma takılır. Cam yerine daha koyu,
+   yarı saydam düz zemin. (Kurallar dosyanın sonunda: aynı seçicilerin
+   önceki tanımlarını sıra gereği geçersiz kılar.)
+   --------------------------------------------------------- */
+@media (max-width: 599.98px), (pointer: coarse) {
+  .site-ust,
+  .hud-panel,
+  .arac-cubugu,
+  .gezegen-kart,
+  .haber-kart,
+  .gorev-kart,
+  .gozlem-formu,
+  .serit-kart,
+  .donum-noktasi {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--renk-yuzey-guclu);
+  }
+
+  /* Altından içerik kayan üst menü: bulanıklık olmadan yazılar
+     okunur kalmasın diye neredeyse opak */
+  .site-ust {
+    background-color: color-mix(in srgb, var(--renk-zemin) 95%, transparent);
+  }
+
+  .gezegen-detay::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(4, 5, 15, 0.88);
   }
 }
 
