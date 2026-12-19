@@ -11,6 +11,7 @@
   "use strict";
 
   const TEMA_ANAHTARI = "uzay-tema";
+  const AYDINLIK_SINIFI = "tema-aydinlik";
   const masaustuSorgusu = window.matchMedia("(min-width: 1024px)");
   const hareketAzaltSorgusu = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -104,9 +105,11 @@
 
   /* ---------------------------------------------------------
      2. TEMA (karanlık / aydınlık)
-     Tema <html data-theme="light"> ile değişir; renklerin hepsi
-     CSS değişkenlerinde. İlk uygulama baslangic.js'te yapılır,
-     burada yalnızca düğme bağlanır.
+     Tema, <html> öğesindeki "tema-aydinlik" sınıfıyla (classList)
+     değişir; renklerin hepsi CSS değişkenlerinde. İlk uygulama
+     baslangic.js'te yapılır, burada yalnızca düğme bağlanır.
+     Düğme bir "aç/kapat" düğmesidir: adı sabit ("Aydınlık tema"),
+     durumu aria-pressed ile bildirilir.
      --------------------------------------------------------- */
   function temayiKur() {
     const temaDugmesi = document.getElementById("tema-dugmesi");
@@ -117,28 +120,31 @@
     const temaRengiEtiketi = document.querySelector('meta[name="theme-color"]');
 
     function aydinlikMi() {
-      return kok.dataset.theme === "light";
+      return kok.classList.contains(AYDINLIK_SINIFI);
     }
 
-    // Düğmenin ekran okuyucu metnini ve tarayıcı çubuğu rengini güncelle
+    // Düğmenin durumunu, ipucu metnini ve tarayıcı çubuğu rengini güncelle
     function dugmeyiGuncelle() {
       const aydinlik = aydinlikMi();
-      temaDugmesi.setAttribute("aria-label", aydinlik ? "Karanlık temaya geç" : "Aydınlık temaya geç");
-      temaDugmesi.setAttribute("title", aydinlik ? "Karanlık tema" : "Aydınlık tema");
+      temaDugmesi.setAttribute("aria-pressed", String(aydinlik));
+      temaDugmesi.setAttribute("title", aydinlik ? "Karanlık temaya geç" : "Aydınlık temaya geç");
       if (temaRengiEtiketi) {
         temaRengiEtiketi.setAttribute("content", aydinlik ? "#eef1fa" : "#070a1f");
       }
     }
 
     temaDugmesi.addEventListener("click", () => {
-      if (aydinlikMi()) {
-        delete kok.dataset.theme;
-        Uzay.depo.yaz(TEMA_ANAHTARI, "dark");
-      } else {
-        kok.dataset.theme = "light";
-        Uzay.depo.yaz(TEMA_ANAHTARI, "light");
-      }
+      const aydinlik = kok.classList.toggle(AYDINLIK_SINIFI);
+      Uzay.depo.yaz(TEMA_ANAHTARI, aydinlik ? "light" : "dark");
       dugmeyiGuncelle();
+    });
+
+    // Tema başka bir sekmede değişirse bu sekme de uysun
+    window.addEventListener("storage", (olay) => {
+      if (olay.key === TEMA_ANAHTARI) {
+        kok.classList.toggle(AYDINLIK_SINIFI, Uzay.depo.oku(TEMA_ANAHTARI, "dark") === "light");
+        dugmeyiGuncelle();
+      }
     });
 
     dugmeyiGuncelle();

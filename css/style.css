@@ -22,8 +22,9 @@
 
 /* ---------------------------------------------------------
    1. DEĞİŞKENLER (:root) VE AYDINLIK TEMA
-   Varsayılan tema karanlık. <html data-theme="light"> olunca
-   aşağıdaki [data-theme="light"] bloğu renkleri değiştirir.
+   Varsayılan tema karanlık. <html class="tema-aydinlik"> olunca
+   (JS classList ile ekler) aşağıdaki .tema-aydinlik bloğu
+   renkleri değiştirir.
    --------------------------------------------------------- */
 :root {
   /* Zemin ve yüzeyler */
@@ -90,7 +91,7 @@
   color-scheme: dark;
 }
 
-[data-theme="light"] {
+.tema-aydinlik {
   --renk-zemin: #eef1fa;
   --renk-zemin-koyu: #dfe4f3;
   --renk-bulutsu-mor: rgba(124, 58, 237, 0.12);
@@ -502,12 +503,12 @@ body::after {
 }
 
 .tema-dugmesi__ikon--ay,
-[data-theme="light"] .tema-dugmesi__ikon--gunes {
+.tema-aydinlik .tema-dugmesi__ikon--gunes {
   opacity: 0;
   transform: rotate(-90deg) scale(0.5);
 }
 
-[data-theme="light"] .tema-dugmesi__ikon--ay {
+.tema-aydinlik .tema-dugmesi__ikon--ay {
   opacity: 1;
   transform: none;
 }
@@ -1787,7 +1788,7 @@ html:has(.gezegen-detay[open]) {
 }
 
 /* Açık zeminde okunabilsin diye koyu kırmızı */
-[data-theme="light"] .canli-durum {
+.tema-aydinlik .canli-durum {
   --canli-renk: #c81e3d;
 }
 
