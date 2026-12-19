@@ -818,15 +818,28 @@ p {
 
 .dugme--birincil {
   --dugme-vurgu: var(--renk-camgobegi);
+  /* Dönen çerçeve için yer: saydam 1px kenar (dolgu 1px azaltılır,
+     düğmenin boyu değişmez) */
+  padding: calc(0.75rem - 1px) calc(1.4rem - 1px);
+  border: 1px solid transparent;
   background-color: color-mix(in srgb, var(--renk-camgobegi) 8%, transparent);
   color: var(--renk-camgobegi);
+  animation: cerceve-donus 3.2s linear infinite paused;
 }
 
 .dugme--birincil:hover,
 .dugme--birincil:focus-visible {
+  border-image: conic-gradient(
+    from var(--cerceve-aci),
+    transparent 0 50%,
+    var(--renk-mor) 72%,
+    var(--renk-camgobegi) 92%,
+    transparent 100%
+  ) 1;
   background-color: color-mix(in srgb, var(--renk-camgobegi) 18%, transparent);
   color: var(--renk-camgobegi);
   box-shadow: var(--golge-parlama);
+  animation-play-state: running;
 }
 
 .dugme--ikincil:hover,
@@ -1672,6 +1685,59 @@ fieldset.arac-cubugu__alan {
   border-color: var(--renk-kenar-vurgulu);
   box-shadow: var(--golge-parlama);
   transform: translateY(-4px);
+}
+
+/* ===== Dönen gradyan çerçeve =====
+   Kartın üzerine gelince ya da içindeki bir öğe klavyeyle
+   odaklanınca kenarında mor → camgöbeği bir ışık döner.
+   - Açı @property ile kayıtlı (--cerceve-aci): tarayıcı açıyı
+     canlandırabilir, conic-gradient o açıdan başlar.
+   - Halka ::before'da: 1px dolgu + iki katmanlı maske, ortası boş.
+   - Animasyon yalnızca görünürken çalışır; diğer zamanlarda
+     "paused" (boşta işlemci harcamaz). */
+@property --cerceve-aci {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes cerceve-donus {
+  to { --cerceve-aci: 360deg; }
+}
+
+.gezegen-kart::before,
+.serit-kart::before,
+.haber-kart::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--cerceve-aci),
+    transparent 0 55%,
+    var(--renk-mor) 75%,
+    var(--renk-camgobegi) 92%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--gecis);
+  animation: cerceve-donus 3.2s linear infinite paused;
+}
+
+.gezegen-kart:hover::before,
+.gezegen-kart:focus-within::before,
+.serit-kart:hover::before,
+.serit-kart:focus-within::before,
+.haber-kart:hover::before,
+.haber-kart:focus-within::before {
+  opacity: 1;
+  animation-play-state: running;
 }
 
 /* ===== 3B eğilme + imleç ışığı (ortak.js, yalnız fareli cihaz) =====
