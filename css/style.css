@@ -1100,6 +1100,56 @@ p {
   backdrop-filter: blur(var(--cam-bulaniklik));
 }
 
+/* ===== Tarama çizgisi =====
+   Sayfa açılınca büyük başlığın, veri gelince de HUD panelindeki
+   değerlerin üzerinden ince bir ışık çizgisi BİR KEZ geçer.
+   Sözde öğe hedefin iki katı boyda; çizgi tam ortasında. Kutu
+   %-50'den %50'ye kayınca çizgi hedefin üst kenarından alt kenarına
+   iner (yalnızca transform + opacity, düzen değişmez). Hareket
+   azaltılınca genel kural animasyonu anında bitirir; çizgi görünmez. */
+.giris h1,
+.sayfa-basi h1,
+.hud-panel__liste {
+  position: relative;
+}
+
+.giris h1::after,
+.sayfa-basi h1::after,
+.hud-panel[data-durum="hazir"] .hud-panel__liste::after {
+  content: "";
+  position: absolute;
+  left: -0.5rem;
+  right: -0.5rem;
+  top: -50%;
+  height: 200%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 38%,
+    color-mix(in srgb, var(--renk-camgobegi) 10%, transparent) 49.5%,
+    var(--renk-camgobegi) 49.5%,
+    var(--renk-camgobegi) 50.5%,
+    transparent 50.5%
+  );
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+  animation: tarama-cizgisi 1.3s cubic-bezier(0.45, 0, 0.25, 1) 0.25s 1 both;
+}
+
+/* Paneldeki tarama, değerlerin çözülmesiyle aynı anda başlar */
+.hud-panel[data-durum="hazir"] .hud-panel__liste::after {
+  animation-delay: 0s;
+  animation-duration: 0.9s;
+}
+
+@keyframes tarama-cizgisi {
+  0%   { opacity: 0; transform: translateY(-25%); }
+  12%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(25%); }
+}
+
 /* Başlık: yanıp sönen "kayıt" noktası + mono yazı */
 .hud-panel__baslik {
   display: flex;
