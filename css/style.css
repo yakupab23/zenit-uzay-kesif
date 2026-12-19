@@ -849,9 +849,13 @@ body::after {
   color: var(--renk-metin-soluk);
 }
 
+/* Telefonda düğmeler alt alta ve eşit (tam) genişlikte: ikinci satıra
+   düşen kısa düğme yarım kalmış gibi durmasın, başparmakla da kolay
+   basılsın. Tablet+ yan yana, kendi genişliklerinde (medya sorgusu). */
 .giris__dugmeler {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--bosluk-3);
   margin-top: var(--bosluk-5);
 }
@@ -3917,6 +3921,12 @@ html:has(.gezegen-detay[open]) {
 
   .zaman-ogesi__nokta {
     top: 1.25rem;
+  }
+
+  .giris__dugmeler {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
   }
 
   /* HUD paneli: dört değer tek satırda */
