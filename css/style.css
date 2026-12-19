@@ -1764,6 +1764,332 @@ html:has(.gezegen-detay[open]) {
 }
 
 
+/* ===== Haberler sayfası: canlı yayın göstergesi =====
+   Kırmızı nokta, etrafında genişleyip sönen bir halka ile "yayında"
+   hissi verir. data-durum: baglaniyor (turuncu) | bagli | hata (gri) */
+.canli-durum {
+  --canli-renk: #ff4d6a;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-block: var(--bosluk-4);
+  font-family: var(--yazi-veri);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+}
+
+/* Açık zeminde okunabilsin diye koyu kırmızı */
+[data-theme="light"] .canli-durum {
+  --canli-renk: #c81e3d;
+}
+
+.canli-durum[data-durum="baglaniyor"] {
+  --canli-renk: var(--renk-turuncu);
+}
+
+.canli-durum[data-durum="hata"] {
+  --canli-renk: var(--renk-metin-soluk);
+}
+
+.canli-durum__nokta {
+  position: relative;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--canli-renk);
+  box-shadow: 0 0 10px var(--canli-renk);
+}
+
+/* Genişleyen halka (yalnızca transform + opacity) */
+.canli-durum__nokta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--canli-renk);
+  border-radius: 50%;
+  animation: canli-halka 1.8s ease-out infinite;
+}
+
+.canli-durum[data-durum="hata"] .canli-durum__nokta {
+  box-shadow: none;
+}
+
+.canli-durum[data-durum="hata"] .canli-durum__nokta::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes canli-halka {
+  from { opacity: 0.9; transform: scale(1); }
+  to   { opacity: 0; transform: scale(3); }
+}
+
+.canli-durum__etiket {
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--canli-renk);
+}
+
+.canli-durum__metin {
+  padding-left: 0.6rem;
+  border-left: 1px solid var(--renk-kenar);
+  color: var(--renk-metin-soluk);
+}
+
+
+/* ===== Haberler sayfası: araç çubuğu (sıralama yok) ===== */
+.arac-cubugu--sade {
+  grid-template-areas:
+    "arama"
+    "filtre";
+}
+
+
+/* ===== Haber kartları: gazete düzeni =====
+   Telefon 1 sütun. Tablet 2 sütun, manşet iki sütunu kaplar.
+   Masaüstü 3 sütun, manşet 2×2 hücre kaplar (bkz. medya sorguları).
+   "Manşet", filtreden sonra görünen ilk haberdir (JS sınıfı verir). */
+.haber-izgarasi {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--bosluk-4);
+}
+
+.haber-kart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--renk-kenar);
+  border-radius: var(--kose);
+  background: var(--renk-yuzey);
+  -webkit-backdrop-filter: blur(var(--cam-bulaniklik));
+  backdrop-filter: blur(var(--cam-bulaniklik));
+  transition: transform var(--gecis), border-color var(--gecis), box-shadow var(--gecis);
+}
+
+.haber-kart:hover,
+.haber-kart:focus-within {
+  border-color: var(--renk-kenar-vurgulu);
+  box-shadow: var(--golge-parlama);
+  transform: translateY(-4px);
+}
+
+.haber-kart--giris {
+  animation: kart-giris 600ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--gecikme, 0ms) backwards;
+}
+
+/* Görsel alanı: görsel gelmezse de aynı koyu HUD deseni görünür */
+.haber-kart__gorsel-alani {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 100% 2rem,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 2rem 100%,
+    #05071a;
+}
+
+/* Görselin altında ince camgöbeği "tarama çizgisi" */
+.haber-kart__gorsel-alani::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--renk-camgobegi), var(--renk-mor), transparent);
+  opacity: 0.8;
+}
+
+.haber-kart__gorsel {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.haber-kart:hover .haber-kart__gorsel {
+  transform: scale(1.05);
+}
+
+.haber-kart__gorsel-alani--yok::before {
+  content: "Görsel yok";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--yazi-veri);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(238, 242, 255, 0.45);
+}
+
+.haber-kart__govde {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-4);
+}
+
+/* "NASA · 3 saat önce" */
+.haber-kart__ust-bilgi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bosluk-1) var(--bosluk-3);
+  font-family: var(--yazi-veri);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-metin-soluk);
+}
+
+.haber-kart__site {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--renk-camgobegi);
+}
+
+.haber-kart__site::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.haber-kart__baslik {
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+
+.haber-kart__baglanti {
+  color: var(--renk-metin);
+  text-decoration: none;
+}
+
+/* Bağlantı tüm kartı kaplar: kartın her yerine tıklanabilir */
+.haber-kart__baglanti::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--kose);
+}
+
+.haber-kart:hover .haber-kart__baglanti,
+.haber-kart__baglanti:focus-visible {
+  color: var(--renk-camgobegi);
+}
+
+/* Odak çerçevesi bağlantının kendisine değil, tüm karta çizilir */
+.haber-kart__baglanti:focus-visible {
+  outline: none;
+}
+
+.haber-kart__baglanti:focus-visible::after {
+  outline: 2px solid var(--renk-camgobegi);
+  outline-offset: -2px;
+}
+
+.haber-kart__ozet {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: var(--boyut-kucuk);
+  color: var(--renk-metin-soluk);
+}
+
+.haber-kart__git {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: var(--bosluk-3);
+  border-top: 1px dashed var(--renk-kenar);
+  font-family: var(--yazi-veri);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-camgobegi);
+}
+
+.haber-kart:hover .dugme__ok,
+.haber-kart:focus-within .dugme__ok {
+  transform: translate(3px, -3px);
+}
+
+/* Manşet: daha büyük başlık, daha uzun özet ve "Manşet" etiketi */
+.haber-kart--manset .haber-kart__gorsel-alani::before {
+  content: "Manşet";
+  position: absolute;
+  top: var(--bosluk-3);
+  left: var(--bosluk-3);
+  z-index: 1;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid #3cf0ff;
+  background: rgba(5, 7, 26, 0.7);
+  font-family: var(--yazi-veri);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #3cf0ff;
+}
+
+/* Görsel yoksa "Manşet" etiketi "Görsel yok" yazısının yerini alır */
+.haber-kart--manset .haber-kart__gorsel-alani--yok::before {
+  inset: var(--bosluk-3) auto auto var(--bosluk-3);
+  display: block;
+}
+
+.haber-kart--manset .haber-kart__baslik {
+  font-size: clamp(1.35rem, 1.05rem + 1.3vw, 2.1rem);
+  line-height: 1.2;
+}
+
+.haber-kart--manset .haber-kart__ozet {
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  font-size: var(--boyut-govde);
+}
+
+/* Daha fazla yükle */
+.daha-fazla {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--bosluk-3);
+  margin-top: var(--bosluk-5);
+  text-align: center;
+}
+
+.daha-fazla .dugme:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.daha-fazla__durum {
+  min-height: 1.5em;
+  font-family: var(--yazi-veri);
+  font-size: var(--boyut-kucuk);
+  color: var(--renk-metin-soluk);
+}
+
+.daha-fazla--hata .daha-fazla__durum {
+  color: var(--renk-turuncu);
+}
+
+
 /* ---------------------------------------------------------
    8b. DURUMLAR: kaydırınca belirme, yükleniyor, hata kutusu
    --------------------------------------------------------- */
@@ -2004,6 +2330,30 @@ html:has(.gezegen-detay[open]) {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  /* Haberler araç çubuğu: tek sütun, arama kutusu çok uzamasın */
+  .arac-cubugu--sade {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "arama"
+      "filtre";
+  }
+
+  .arac-cubugu--sade .arac-cubugu__alan--arama {
+    max-width: 28rem;
+  }
+
+  .haber-izgarasi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .haber-kart--manset {
+    grid-column: 1 / -1;
+  }
+
+  .haber-kart--manset .haber-kart__gorsel-alani {
+    aspect-ratio: 21 / 9;
+  }
+
   .yorunge-seridi__kaydirma {
     -webkit-mask-image: none;
     mask-image: none;
@@ -2100,6 +2450,27 @@ html:has(.gezegen-detay[open]) {
 
   .gezegen-izgarasi {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Haberler: 3 sütun; manşet 2 sütun × 2 satır, görseli boşluğu doldurur */
+  .haber-izgarasi {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .haber-kart--manset {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .haber-kart--manset .haber-kart__gorsel-alani {
+    flex: 1;
+    min-height: 16rem;
+    aspect-ratio: auto;
+  }
+
+  .haber-kart--manset .haber-kart__govde {
+    flex: 0 0 auto;
+    padding: var(--bosluk-5);
   }
 
   .yorunge-seridi__hat {
