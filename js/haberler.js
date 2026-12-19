@@ -13,7 +13,6 @@
 
   const SAYFA_BOYUTU = 12;
   const ILK_ADRES = `https://api.spaceflightnewsapi.net/v4/articles/?limit=${SAYFA_BOYUTU}`;
-  const BIR_HAFTA = 7 * 24 * 60 * 60 * 1000;
 
   /* Sayfadaki öğeler */
   const liste = document.getElementById("haber-listesi");
@@ -52,43 +51,6 @@
      Yardımcılar
      --------------------------------------------------------- */
 
-  /** Yalnızca https: ile başlayan geçerli adresleri kabul eder */
-  function guvenliAdres(adres) {
-    try {
-      const url = new URL(adres);
-      return url.protocol === "https:" ? url.href : null;
-    } catch (hata) {
-      return null;
-    }
-  }
-
-  const goreceZaman = new Intl.RelativeTimeFormat("tr", { numeric: "auto" });
-
-  /** "12 dakika önce", "3 saat önce", "dün"; bir haftadan eskiyse tam tarih */
-  function zamanMetni(tarihMetni) {
-    const tarih = new Date(tarihMetni);
-    const fark = tarih.getTime() - Date.now();
-    if (Number.isNaN(fark)) {
-      return "";
-    }
-    if (Math.abs(fark) >= BIR_HAFTA) {
-      return Uzay.tarihBicimle(tarihMetni);
-    }
-
-    const dakika = Math.round(fark / 60000);
-    if (Math.abs(dakika) < 1) {
-      return "az önce";
-    }
-    if (Math.abs(dakika) < 60) {
-      return goreceZaman.format(dakika, "minute");
-    }
-    const saat = Math.round(dakika / 60);
-    if (Math.abs(saat) < 24) {
-      return goreceZaman.format(saat, "hour");
-    }
-    return goreceZaman.format(Math.round(saat / 24), "day");
-  }
-
   function saatMetni(tarih) {
     return tarih.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
   }
@@ -120,7 +82,7 @@
 
     /* Görsel */
     const gorselAlani = Uzay.ogeOlustur("div", "haber-kart__gorsel-alani");
-    const gorselAdresi = guvenliAdres(haber.image_url);
+    const gorselAdresi = Uzay.guvenliAdres(haber.image_url);
     if (gorselAdresi) {
       const gorsel = Uzay.ogeOlustur("img", "haber-kart__gorsel");
       gorsel.alt = haber.title;
@@ -143,7 +105,7 @@
     const govde = Uzay.ogeOlustur("div", "haber-kart__govde");
     const ustBilgi = Uzay.ogeOlustur("p", "haber-kart__ust-bilgi");
     const site = Uzay.ogeOlustur("span", "haber-kart__site", haber.news_site || "Bilinmeyen kaynak");
-    const zaman = Uzay.ogeOlustur("time", "haber-kart__zaman", zamanMetni(haber.published_at));
+    const zaman = Uzay.ogeOlustur("time", "haber-kart__zaman", Uzay.goreceZaman(haber.published_at));
     zaman.dateTime = haber.published_at;
     zaman.title = Uzay.tarihBicimle(haber.published_at);
     ustBilgi.append(site, zaman);
@@ -151,7 +113,7 @@
     /* Başlık: bağlantı tüm kartı kaplar (CSS ::after), böylece kartın
        her yerine tıklanabilir ama ekran okuyucu tek bağlantı duyar */
     const baslik = Uzay.ogeOlustur("h3", "haber-kart__baslik");
-    const haberAdresi = guvenliAdres(haber.url);
+    const haberAdresi = Uzay.guvenliAdres(haber.url);
     if (haberAdresi) {
       const baglanti = Uzay.ogeOlustur("a", "haber-kart__baglanti", haber.title);
       baglanti.href = haberAdresi;
@@ -392,7 +354,7 @@
       }
 
       const eklenen = haberleriEkle(veri.results);
-      sonrakiAdres = guvenliAdres(veri.next);
+      sonrakiAdres = Uzay.guvenliAdres(veri.next);
       siteFiltreleriniOlustur();
       listeyiGuncelle();
 
@@ -432,7 +394,7 @@
       liste.replaceChildren();
       Uzay.yuklemeyiBitir(liste);
       haberleriEkle(veri.results);
-      sonrakiAdres = guvenliAdres(veri.next);
+      sonrakiAdres = Uzay.guvenliAdres(veri.next);
 
       siteFiltreleriniOlustur();
       listeyiGuncelle();

@@ -13,6 +13,8 @@
      Uzay.depo.oku / yaz / sil       → güvenli localStorage
      Uzay.tarihBicimle(tarihMetni)    → "19 Aralık 2026"
      Uzay.sadelestir(metin)           → aramada harf/aksan farkını yok sayar
+     Uzay.goreceZaman(tarihMetni)     → "3 saat önce" (bir haftadan eskiyse tam tarih)
+     Uzay.guvenliAdres(adres)         → yalnızca https: adresleri kabul eder
      Uzay.belirmeyiIzle(oge)          → kaydırınca belirme (ortak.js doldurur)
    ========================================================= */
 
@@ -228,6 +230,48 @@
   }
 
 
+  const BIR_HAFTA = 7 * 24 * 60 * 60 * 1000;
+  const goreceZamanBicimi = new Intl.RelativeTimeFormat("tr", { numeric: "auto" });
+
+  /** "12 dakika önce", "3 saat önce", "dün"; bir haftadan eskiyse tam tarih */
+  function goreceZaman(tarihMetni) {
+    const fark = new Date(tarihMetni).getTime() - Date.now();
+    if (Number.isNaN(fark)) {
+      return "";
+    }
+    if (Math.abs(fark) >= BIR_HAFTA) {
+      return tarihBicimle(tarihMetni);
+    }
+
+    const dakika = Math.round(fark / 60000);
+    if (Math.abs(dakika) < 1) {
+      return "az önce";
+    }
+    if (Math.abs(dakika) < 60) {
+      return goreceZamanBicimi.format(dakika, "minute");
+    }
+    const saat = Math.round(dakika / 60);
+    if (Math.abs(saat) < 24) {
+      return goreceZamanBicimi.format(saat, "hour");
+    }
+    return goreceZamanBicimi.format(Math.round(saat / 24), "day");
+  }
+
+
+  /* ---------- Güvenli bağlantı ---------- */
+
+  /** API'den gelen adresi yalnızca https: ile başlıyorsa kullan
+      (javascript: gibi tehlikeli adresler bağlantıya dönüşmesin) */
+  function guvenliAdres(adres) {
+    try {
+      const url = new URL(adres);
+      return url.protocol === "https:" ? url.href : null;
+    } catch (hata) {
+      return null;
+    }
+  }
+
+
   /* ---------- Arama ---------- */
 
   /** Aramada büyük/küçük harf ve Türkçe karakter farkını yok sayar:
@@ -254,6 +298,8 @@
     depo,
     tarihBicimle,
     sadelestir,
+    goreceZaman,
+    guvenliAdres,
     /* ortak.js bunu IntersectionObserver'lı sürümle değiştirir.
        O dosya çalışmazsa bile öğeler görünür olsun diye varsayılan: */
     belirmeyiIzle(oge) {
