@@ -12,6 +12,7 @@
      Uzay.hataKutusuGoster(hedef, ayarlar)
      Uzay.depo.oku / yaz / sil       → güvenli localStorage
      Uzay.tarihBicimle(tarihMetni)    → "19 Aralık 2026"
+     Uzay.sadelestir(metin)           → aramada harf/aksan farkını yok sayar
      Uzay.belirmeyiIzle(oge)          → kaydırınca belirme (ortak.js doldurur)
    ========================================================= */
 
@@ -227,6 +228,20 @@
   }
 
 
+  /* ---------- Arama ---------- */
+
+  /** Aramada büyük/küçük harf ve Türkçe karakter farkını yok sayar:
+      "dunya", "DÜNYA" ve "Dünya" aynı sonucu verir. */
+  function sadelestir(metin) {
+    return String(metin)
+      .toLocaleLowerCase("tr")
+      .replace(/ı/g, "i")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  }
+
+
   /* ---------- Dışarıya aç ---------- */
   window.Uzay = {
     dosyadanAcildi,
@@ -238,6 +253,7 @@
     hataKutusuGoster,
     depo,
     tarihBicimle,
+    sadelestir,
     /* ortak.js bunu IntersectionObserver'lı sürümle değiştirir.
        O dosya çalışmazsa bile öğeler görünür olsun diye varsayılan: */
     belirmeyiIzle(oge) {

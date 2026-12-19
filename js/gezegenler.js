@@ -72,17 +72,6 @@
     });
   }
 
-  /** Aramada büyük/küçük harf ve Türkçe karakter farkını yok sayar:
-      "dunya", "DÜNYA" ve "Dünya" aynı sonucu verir. */
-  function sadelestir(metin) {
-    return metin
-      .toLocaleLowerCase("tr")
-      .replace(/ı/g, "i")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .trim();
-  }
-
   function ikiHane(sayiDegeri) {
     return String(sayiDegeri).padStart(2, "0");
   }
@@ -193,7 +182,7 @@
     if (!durum.arama) {
       return true;
     }
-    const aranan = sadelestir(`${gezegen.ad} ${TUR_ADLARI[gezegen.tur] || ""}`);
+    const aranan = Uzay.sadelestir(`${gezegen.ad} ${TUR_ADLARI[gezegen.tur] || ""}`);
     return aranan.includes(durum.arama);
   }
 
@@ -276,7 +265,7 @@
   function olaylariBagla() {
     // Arama: her tuşta anında süz
     aramaKutusu.addEventListener("input", () => {
-      durum.arama = sadelestir(aramaKutusu.value);
+      durum.arama = Uzay.sadelestir(aramaKutusu.value);
       listeyiGuncelle();
     });
 
