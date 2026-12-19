@@ -1,4 +1,461 @@
 {
-  "gezegenler": [],
-  "gorevler": []
+  "kaynakTarihi": "2026-12-19",
+  "kaynaklar": {
+    "gezegenler": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/",
+    "gorseller": "https://images.nasa.gov/"
+  },
+  "gezegenler": [
+    {
+      "id": "merkur",
+      "ad": "Merkür",
+      "tur": "kayac",
+      "sira": 1,
+      "gorsel": "img/merkur.webp",
+      "alt": "Merkür'ün gri, kraterlerle kaplı yüzeyi; MESSENGER uzay aracının görüntülerinden oluşturulan küresel mozaik",
+      "gorselKaynagi": "https://images.nasa.gov/details/PIA15162",
+      "ozet": "Güneş'e en yakın ve en küçük gezegen. İnce bir atmosferi olduğu için ısıyı tutamaz; yüzeyi Ay'a benzer şekilde kraterlerle doludur.",
+      "veriler": {
+        "gunesUzakligiMilyonKm": 57.9,
+        "capKm": 4879,
+        "kutle1024Kg": 0.330,
+        "yogunlukKgM3": 5429,
+        "yercekimiMs2": 3.7,
+        "gunUzunluguSaat": 4222.6,
+        "yorungeSuresiGun": 88.0,
+        "ortalamaSicaklikC": 167,
+        "uyduSayisi": 0,
+        "halkaSistemi": false
+      },
+      "ilginc": [
+        "Merkür'de bir gün (gün doğumundan sonraki gün doğumuna) yaklaşık 176 Dünya günü sürer; bu, gezegenin iki yılı kadardır.",
+        "Sekiz gezegen içinde yörüngesi en basık olanıdır (dışmerkezlik 0,206)."
+      ]
+    },
+    {
+      "id": "venus",
+      "ad": "Venüs",
+      "tur": "kayac",
+      "sira": 2,
+      "gorsel": "img/venus.webp",
+      "alt": "Kalın, açık renkli bulutlarla kaplı Venüs; Mariner 10 uzay aracının görüntüsünün yeniden işlenmiş hâli",
+      "gorselKaynagi": "https://images.nasa.gov/details/PIA23791",
+      "ozet": "Boyutu Dünya'ya çok yakın olan Venüs, yoğun karbondioksit atmosferi ve sülfürik asit bulutları yüzünden Güneş Sistemi'nin en sıcak gezegenidir.",
+      "veriler": {
+        "gunesUzakligiMilyonKm": 108.2,
+        "capKm": 12104,
+        "kutle1024Kg": 4.87,
+        "yogunlukKgM3": 5243,
+        "yercekimiMs2": 8.9,
+        "gunUzunluguSaat": 2802.0,
+        "yorungeSuresiGun": 224.7,
+        "ortalamaSicaklikC": 464,
+        "uyduSayisi": 0,
+        "halkaSistemi": false
+      },
+      "ilginc": [
+        "Kendi ekseni etrafında ters yönde döner ve bir dönüşü (yaklaşık 243 Dünya günü) Güneş etrafındaki bir turundan (224,7 gün) uzun sürer.",
+        "Yüzeydeki atmosfer basıncı Dünya'dakinin yaklaşık 92 katıdır."
+      ]
+    },
+    {
+      "id": "dunya",
+      "ad": "Dünya",
+      "tur": "kayac",
+      "sira": 3,
+      "gorsel": "img/dunya.webp",
+      "alt": "Afrika, Arap Yarımadası ve Antarktika'nın göründüğü mavi Dünya; Apollo 17 mürettebatının Ay'a giderken çektiği fotoğraf",
+      "gorselKaynagi": "https://images.nasa.gov/details/as17-148-22727",
+      "ozet": "Yüzeyinde sıvı su bulunan ve bilinen tek yaşam barındıran gezegen. Atmosferi ve manyetik alanı yaşamı Güneş'in zararlı ışınlarından korur.",
+      "veriler": {
+        "gunesUzakligiMilyonKm": 149.6,
+        "capKm": 12756,
+        "kutle1024Kg": 5.97,
+        "yogunlukKgM3": 5514,
+        "yercekimiMs2": 9.8,
+        "gunUzunluguSaat": 24.0,
+        "yorungeSuresiGun": 365.2,
+        "ortalamaSicaklikC": 15,
+        "uyduSayisi": 1,
+        "halkaSistemi": false
+      },
+      "ilginc": [
+        "Güneş Sistemi'nin en yoğun gezegenidir (5514 kg/m³).",
+        "Dönme ekseni yörüngesine göre 23,4° eğiktir; mevsimleri bu eğiklik oluşturur."
+      ]
+    },
+    {
+      "id": "mars",
+      "ad": "Mars",
+      "tur": "kayac",
+      "sira": 4,
+      "gorsel": "img/mars.webp",
+      "alt": "Kızıl renkli Mars, üstte beyaz kutup başlığı ve ortada Valles Marineris kanyon sistemi; NASA'nın küresel renkli görünümü",
+      "gorselKaynagi": "https://images.nasa.gov/details/PIA00407",
+      "ozet": "Yüzeyindeki demir oksit nedeniyle kızıl görünen soğuk ve çöl benzeri bir gezegen. Geçmişte yüzeyinde sıvı su aktığına dair izler taşır.",
+      "veriler": {
+        "gunesUzakligiMilyonKm": 228.0,
+        "capKm": 6792,
+        "kutle1024Kg": 0.642,
+        "yogunlukKgM3": 3934,
+        "yercekimiMs2": 3.7,
+        "gunUzunluguSaat": 24.7,
+        "yorungeSuresiGun": 687.0,
+        "ortalamaSicaklikC": -65,
+        "uyduSayisi": 2,
+        "halkaSistemi": false
+      },
+      "ilginc": [
+        "Bir Mars günü 24,7 saattir; Dünya gününe çok yakındır.",
+        "Yüzeydeki yerçekimi Dünya'dakinin yaklaşık %38'i kadardır."
+      ]
+    },
+    {
+      "id": "jupiter",
+      "ad": "Jüpiter",
+      "tur": "gaz-devi",
+      "sira": 5,
+      "gorsel": "img/jupiter.webp",
+      "alt": "Bulut kuşakları ve Büyük Kırmızı Leke ile Jüpiter, üzerinde Europa uydusunun gölgesi; Cassini görüntülerinden oluşturulan gerçek renkli küre",
+      "gorselKaynagi": "https://images.nasa.gov/details/PIA02873",
+      "ozet": "Güneş Sistemi'nin en büyük gezegeni. Çoğunlukla hidrojen ve helyumdan oluşan bu gaz devinin en bilinen özelliği, Dünya'dan büyük bir fırtına olan Büyük Kırmızı Leke'dir.",
+      "veriler": {
+        "gunesUzakligiMilyonKm": 778.5,
+        "capKm": 142984,
+        "kutle1024Kg": 1898,
+        "yogunlukKgM3": 1326,
+        "yercekimiMs2": 23.1,
+        "gunUzunluguSaat": 9.9,
+        "yorungeSuresiGun": 4331,
+        "ortalamaSicaklikC": -110,
+        "uyduSayisi": 95,
+        "halkaSistemi": true
+      },
+      "ilginc": [
+        "Kütlesi, diğer yedi gezegenin toplam kütlesinin yaklaşık 2,5 katıdır.",
+        "9,9 saatlik günüyle gezegenler arasında en hızlı dönenidir."
+      ]
+    },
+    {
+      "id": "saturn",
+      "ad": "Satürn",
+      "tur": "gaz-devi",
+      "sira": 6,
+      "gorsel": "img/saturn.webp",
+      "alt": "Geniş halkalarıyla birlikte Satürn; Cassini uzay aracının 126 görüntüsünden oluşturulan doğal renkli mozaik",
+      "gorselKaynagi": "https://images.nasa.gov/details/PIA06193",
+      "ozet": "Buz ve kaya parçalarından oluşan görkemli halkalarıyla tanınan ikinci büyük gezegen. Jüpiter gibi çoğunlukla hidrojen ve helyumdan oluşur.",
+      "veriler": {
+        "gunesUzakligiMilyonKm": 1432.0,
+        "capKm": 120536,
+        "kutle1024Kg": 568,
+        "yogunlukKgM3": 687,
+        "yercekimiMs2": 9.0,
+        "gunUzunluguSaat": 10.7,
+        "yorungeSuresiGun": 10747,
+        "ortalamaSicaklikC": -140,
+        "uyduSayisi": 274,
+        "halkaSistemi": true
+      },
+      "ilginc": [
+        "Ortalama yoğunluğu (687 kg/m³) sudan düşüktür.",
+        "Bilinen 274 uydusuyla en çok uyduya sahip gezegendir."
+      ]
+    },
+    {
+      "id": "uranus",
+      "ad": "Uranüs",
+      "tur": "buz-devi",
+      "sira": 7,
+      "gorsel": "img/uranus.webp",
+      "alt": "Soluk camgöbeği renkli, neredeyse özelliksiz görünen Uranüs; Voyager 2 uzay aracının 1986'da çektiği görüntü",
+      "gorselKaynagi": "https://images.nasa.gov/details/PIA18182",
+      "ozet": "Atmosferindeki metan nedeniyle camgöbeği renginde görünen bir buz devi. Su, metan ve amonyak buzlarından oluşan bir iç yapıya sahiptir.",
+      "veriler": {
+        "gunesUzakligiMilyonKm": 2867.0,
+        "capKm": 51118,
+        "kutle1024Kg": 86.8,
+        "yogunlukKgM3": 1270,
+        "yercekimiMs2": 8.7,
+        "gunUzunluguSaat": 17.2,
+        "yorungeSuresiGun": 30589,
+        "ortalamaSicaklikC": -195,
+        "uyduSayisi": 28,
+        "halkaSistemi": true
+      },
+      "ilginc": [
+        "Dönme ekseni 97,8° eğiktir; gezegen adeta yan yatmış hâlde Güneş'in etrafında döner.",
+        "Venüs gibi kendi ekseni etrafında ters yönde döner."
+      ]
+    },
+    {
+      "id": "neptun",
+      "ad": "Neptün",
+      "tur": "buz-devi",
+      "sira": 8,
+      "gorsel": "img/neptun.webp",
+      "alt": "Derin mavi renkli Neptün ve Büyük Karanlık Leke; Voyager 2 uzay aracının 1989'da çektiği görüntü",
+      "gorselKaynagi": "https://images.nasa.gov/details/PIA01492",
+      "ozet": "Güneş'e en uzak gezegen. Derin mavi rengi atmosferindeki metandan gelir; Güneş Sistemi'nin en kuvvetli rüzgârları burada eser.",
+      "veriler": {
+        "gunesUzakligiMilyonKm": 4515.0,
+        "capKm": 49528,
+        "kutle1024Kg": 102,
+        "yogunlukKgM3": 1638,
+        "yercekimiMs2": 11.0,
+        "gunUzunluguSaat": 16.1,
+        "yorungeSuresiGun": 59800,
+        "ortalamaSicaklikC": -200,
+        "uyduSayisi": 16,
+        "halkaSistemi": true
+      },
+      "ilginc": [
+        "Güneş etrafındaki bir turu yaklaşık 164 Dünya yılı sürer.",
+        "Güneş'e uzaklığı yaklaşık 4,5 milyar km'dir; Dünya'nın Güneş'e uzaklığının 30 katı kadar."
+      ]
+    },
+    {
+      "id": "pluton",
+      "ad": "Plüton",
+      "tur": "cuce",
+      "sira": 9,
+      "gorsel": "img/pluton.webp",
+      "alt": "Açık renkli, kalp biçimli bölgesiyle Plüton; New Horizons uzay aracının 13 Temmuz 2015'te çektiği görüntü",
+      "gorselKaynagi": "https://images.nasa.gov/details/PIA20291",
+      "ozet": "Kuiper Kuşağı'ndaki en bilinen cüce gezegen. 2006'da Uluslararası Astronomi Birliği tarafından cüce gezegen olarak yeniden sınıflandırıldı.",
+      "veriler": {
+        "gunesUzakligiMilyonKm": 5906.4,
+        "capKm": 2376,
+        "kutle1024Kg": 0.0130,
+        "yogunlukKgM3": 1850,
+        "yercekimiMs2": 0.6,
+        "gunUzunluguSaat": 153.3,
+        "yorungeSuresiGun": 90560,
+        "ortalamaSicaklikC": -225,
+        "uyduSayisi": 5,
+        "halkaSistemi": false
+      },
+      "ilginc": [
+        "Çapı (2376 km) Ay'ınkinden (3475 km) küçüktür.",
+        "Güneş etrafındaki bir turu yaklaşık 248 Dünya yılı sürer ve yörüngesi oldukça basıktır (dışmerkezlik 0,244)."
+      ]
+    }
+  ],
+  "gorevler": [
+    {
+      "id": "sputnik-1",
+      "ad": "Sputnik 1",
+      "tarih": "1957-10-04",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["SSCB"],
+      "hedef": "Dünya yörüngesi",
+      "tur": "uydu",
+      "durum": "tamamlandi",
+      "ozet": "Dünya'nın ilk yapay uydusu. Plaj topu büyüklüğündeki uydu yalnızca bir radyo vericisi taşıyordu; yaydığı \"bip\" sinyalleri dünyanın her yerinden dinlendi ve Uzay Çağı'nı başlattı.",
+      "kaynak": "https://www.nasa.gov/history/65-years-ago-sputnik-ushers-in-the-space-age/"
+    },
+    {
+      "id": "vostok-1",
+      "ad": "Vostok 1",
+      "tarih": "1961-04-12",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["SSCB"],
+      "hedef": "Dünya yörüngesi",
+      "tur": "insanli",
+      "durum": "tamamlandi",
+      "ozet": "Yuri Gagarin, Dünya yörüngesine çıkan ilk insan oldu. 108 dakika süren uçuşta tek bir tur atan Gagarin, kapsülden fırlatılıp paraşütle Kazakistan'a indi.",
+      "kaynak": "https://science.nasa.gov/resource/yuri-gagarin-first-human-in-space/"
+    },
+    {
+      "id": "apollo-11",
+      "ad": "Apollo 11",
+      "tarih": "1969-07-16",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["NASA"],
+      "hedef": "Ay",
+      "tur": "insanli",
+      "durum": "tamamlandi",
+      "ozet": "Neil Armstrong ve Buzz Aldrin, 20 Temmuz 1969'da Ay'a ayak basan ilk insanlar oldu. Michael Collins bu sırada Ay yörüngesinde komuta modülünde bekledi.",
+      "kaynak": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-059A"
+    },
+    {
+      "id": "venera-7",
+      "ad": "Venera 7",
+      "tarih": "1970-12-15",
+      "tarihTuru": "Venüs'e iniş",
+      "ajanslar": ["SSCB"],
+      "hedef": "Venüs",
+      "tur": "robotik",
+      "durum": "tamamlandi",
+      "ozet": "Başka bir gezegenin yüzeyinden veri gönderen ilk uzay aracı. Venüs'e indikten sonra yaklaşık 23 dakika boyunca zayıf bir sinyal gönderdi ve yüzeyde yaklaşık 475 °C sıcaklık ölçtü.",
+      "kaynak": "https://science.nasa.gov/deep-space-exploration/"
+    },
+    {
+      "id": "voyager-1",
+      "ad": "Voyager 1",
+      "tarih": "1977-09-05",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["NASA"],
+      "hedef": "Jüpiter, Satürn ve yıldızlararası uzay",
+      "tur": "robotik",
+      "durum": "suruyor",
+      "ozet": "Jüpiter ve Satürn'ün yanından geçerek bu gezegenlerin ve uydularının ayrıntılı görüntülerini gönderdi. Bugün insan yapımı en uzak nesne olarak yıldızlararası uzayda yol alıyor.",
+      "kaynak": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-084A"
+    },
+    {
+      "id": "mir",
+      "ad": "Mir uzay istasyonu",
+      "tarih": "1986-02-19",
+      "tarihTuru": "İlk modülün fırlatılması",
+      "ajanslar": ["SSCB"],
+      "hedef": "Dünya yörüngesi",
+      "tur": "istasyon",
+      "durum": "tamamlandi",
+      "ozet": "Sovyetler Birliği'nin modüler uzay istasyonunun ana modülü yörüngeye gönderildi. Sonradan eklenen modüllerle büyüyen Mir, 2001'de kontrollü olarak atmosfere girene kadar görev yaptı.",
+      "kaynak": "https://www.nasa.gov/history/35-years-ago-launch-of-mir-space-stations-first-module/"
+    },
+    {
+      "id": "hubble",
+      "ad": "Hubble Uzay Teleskobu",
+      "tarih": "1990-04-24",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["NASA", "ESA"],
+      "hedef": "Dünya yörüngesi",
+      "tur": "teleskop",
+      "durum": "suruyor",
+      "ozet": "Discovery mekiğiyle (STS-31) fırlatıldı. Atmosferin bozucu etkisinin üzerinden gözlem yaparak uzak galaksilerden gezegen atmosferlerine kadar sayısız keşfe katkı sağladı.",
+      "kaynak": "https://www.nasa.gov/mission/sts-31/"
+    },
+    {
+      "id": "mars-pathfinder",
+      "ad": "Mars Pathfinder",
+      "tarih": "1996-12-04",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["NASA"],
+      "hedef": "Mars",
+      "tur": "robotik",
+      "durum": "tamamlandi",
+      "ozet": "4 Temmuz 1997'de Mars'a indi ve Sojourner adlı küçük gezgini yüzeye bıraktı. Sojourner, başka bir gezegende dolaşan ilk tekerlekli araç oldu.",
+      "kaynak": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-068A"
+    },
+    {
+      "id": "cassini-huygens",
+      "ad": "Cassini–Huygens",
+      "tarih": "1997-10-15",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["NASA", "ESA", "ASI"],
+      "hedef": "Satürn ve Titan",
+      "tur": "robotik",
+      "durum": "tamamlandi",
+      "ozet": "2004'te Satürn'e ulaştı; Huygens sondası 14 Ocak 2005'te Titan'a inerek dış Güneş Sistemi'nde bir yüzeye inen ilk araç oldu. Görev 15 Eylül 2017'de Cassini'nin Satürn atmosferine dalmasıyla sona erdi.",
+      "kaynak": "https://www.nasa.gov/image-article/oct-15-1997-launch-of-cassini-spacecraft-saturn/"
+    },
+    {
+      "id": "iss-zarya",
+      "ad": "Uluslararası Uzay İstasyonu (Zarya)",
+      "tarih": "1998-11-20",
+      "tarihTuru": "İlk modülün fırlatılması",
+      "ajanslar": ["NASA", "Roscosmos", "ESA", "JAXA", "CSA"],
+      "hedef": "Dünya yörüngesi",
+      "tur": "istasyon",
+      "durum": "suruyor",
+      "ozet": "İstasyonun ilk parçası olan Zarya modülü fırlatıldı; 6 Aralık 1998'de ilk ABD modülü Unity ile birleştirildi. İstasyon beş uzay ajansının ortak projesidir.",
+      "kaynak": "https://www.nasa.gov/international-space-station/zarya-module/"
+    },
+    {
+      "id": "rosetta",
+      "ad": "Rosetta",
+      "tarih": "2004-03-02",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["ESA"],
+      "hedef": "67P/Çuryumov–Gerasimenko kuyruklu yıldızı",
+      "tur": "robotik",
+      "durum": "tamamlandi",
+      "ozet": "10 yıllık yolculuğun ardından 6 Ağustos 2014'te kuyruklu yıldıza ulaştı. Philae iniş aracı 12 Kasım 2014'te bir kuyruklu yıldızın yüzeyine inen ilk araç oldu.",
+      "kaynak": "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_factsheet"
+    },
+    {
+      "id": "new-horizons",
+      "ad": "New Horizons",
+      "tarih": "2006-01-19",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["NASA"],
+      "hedef": "Plüton ve Kuiper Kuşağı",
+      "tur": "robotik",
+      "durum": "suruyor",
+      "ozet": "14 Temmuz 2015'te Plüton'un yanından geçerek cüce gezegenin ilk yakın plan görüntülerini çekti. Ardından Kuiper Kuşağı'ndaki Arrokoth'u ziyaret etti.",
+      "kaynak": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-001A"
+    },
+    {
+      "id": "curiosity",
+      "ad": "Curiosity (MSL)",
+      "tarih": "2011-11-26",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["NASA"],
+      "hedef": "Mars, Gale Krateri",
+      "tur": "robotik",
+      "durum": "suruyor",
+      "ozet": "Araba büyüklüğündeki gezgin 6 Ağustos 2012'de Mars'taki Gale Krateri'ne indi. Mars'ın geçmişte mikrobik yaşama elverişli olup olmadığını araştırıyor.",
+      "kaynak": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2011-070A"
+    },
+    {
+      "id": "mangalyaan",
+      "ad": "Mars Yörünge Görevi (Mangalyaan)",
+      "tarih": "2013-11-05",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["ISRO"],
+      "hedef": "Mars yörüngesi",
+      "tur": "robotik",
+      "durum": "tamamlandi",
+      "ozet": "Hindistan'ın ilk gezegenler arası görevi. 24 Eylül 2014'te Mars yörüngesine girdi; ISRO'ya göre ilk denemesinde Mars yörüngesine girmeyi başaran ilk görev oldu.",
+      "kaynak": "https://www.isro.gov.in/MOM.html"
+    },
+    {
+      "id": "crew-dragon-demo-2",
+      "ad": "Crew Dragon Demo-2",
+      "tarih": "2020-05-30",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["NASA", "SpaceX"],
+      "hedef": "Uluslararası Uzay İstasyonu",
+      "tur": "insanli",
+      "durum": "tamamlandi",
+      "ozet": "NASA astronotları Bob Behnken ve Doug Hurley'yi taşıyan Crew Dragon, ticari olarak üretilmiş bir araçla ABD topraklarından yapılan ilk insanlı uçuş oldu. Kapsül 2 Ağustos 2020'de Meksika Körfezi'ne indi.",
+      "kaynak": "https://www.nasa.gov/news-release/nasa-astronauts-launch-from-america-in-historic-test-flight-of-spacex-crew-dragon/"
+    },
+    {
+      "id": "change-5",
+      "ad": "Chang'e 5",
+      "tarih": "2020-11-23",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["CNSA"],
+      "hedef": "Ay",
+      "tur": "robotik",
+      "durum": "tamamlandi",
+      "ozet": "Çin'in Ay'dan örnek getirme görevi. Yaklaşık 1731 gram Ay örneğini 17 Aralık 2020'de Dünya'ya getirdi; bunlar 1976'dan bu yana Ay'dan getirilen ilk örneklerdi.",
+      "kaynak": "https://english.cas.cn/Special_Reports/rd/2020/202210/t20221018_321769.shtml"
+    },
+    {
+      "id": "jwst",
+      "ad": "James Webb Uzay Teleskobu",
+      "tarih": "2021-12-25",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["NASA", "ESA", "CSA"],
+      "hedef": "Güneş–Dünya L2 noktası",
+      "tur": "teleskop",
+      "durum": "suruyor",
+      "ozet": "Şimdiye kadar uzaya gönderilen en büyük kızılötesi teleskop. Dünya'dan yaklaşık 1,5 milyon km uzaktaki L2 noktasından evrenin ilk galaksilerini ve ötegezegen atmosferlerini gözlemliyor.",
+      "kaynak": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2021-130A"
+    },
+    {
+      "id": "artemis-1",
+      "ad": "Artemis I",
+      "tarih": "2022-11-16",
+      "tarihTuru": "Fırlatma",
+      "ajanslar": ["NASA"],
+      "hedef": "Ay",
+      "tur": "robotik",
+      "durum": "tamamlandi",
+      "ozet": "Mürettebatsız Orion kapsülü SLS roketiyle fırlatıldı, Ay'ın çevresinde dolaştı ve 11 Aralık 2022'de Pasifik Okyanusu'na indi. İnsanları yeniden Ay'a götürecek Artemis programının ilk uçuşudur.",
+      "kaynak": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2022-156A"
+    }
+  ]
 }
