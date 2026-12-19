@@ -1128,14 +1128,56 @@ fieldset.arac-cubugu__alan {
   color: var(--renk-metin);
 }
 
-/* Filtre düğmeleri: köşeli HUD sekmeleri (yuvarlak hap YOK) */
+/* Filtre düğmeleri: köşeli HUD sekmeleri (yuvarlak hap YOK)
+   Telefon: tek satır, parmakla yatay kayar. Şeridin bir kenarında
+   gizli düğme kaldıysa o kenar solar (ortak.js --sol-gizli /
+   --sag-gizli sınıflarını ekler). Tablet+: alt satıra sarar. */
+@property --sol-solma {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --sag-solma {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 .filtre-grubu {
+  --sol-solma: 0px;
+  --sag-solma: 0px;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--bosluk-2);
+  /* Odak çerçevesi (düğmenin 5px dışı) kesilmesin diye iç boşluk;
+     negatif dış boşluk yerleşimi eskisi gibi tutar */
+  margin: -6px;
+  padding: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 2.75rem;     /* odaklanan düğme solmanın altında kalmasın */
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--sol-solma), #000 calc(100% - var(--sag-solma)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--sol-solma), #000 calc(100% - var(--sag-solma)), transparent);
+  transition: --sol-solma var(--gecis), --sag-solma var(--gecis);
+}
+
+.filtre-grubu::-webkit-scrollbar {
+  display: none;
+}
+
+.filtre-grubu--sol-gizli {
+  --sol-solma: 2.5rem;
+}
+
+.filtre-grubu--sag-gizli {
+  --sag-solma: 2.5rem;
 }
 
 .filtre {
+  flex-shrink: 0;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -3600,6 +3642,14 @@ html:has(.gezegen-detay[open]) {
 
   .zaman-ogesi__nokta {
     top: 1.25rem;
+  }
+
+  /* Filtreler: yer var, alt satıra sarar; kayma ve solma yok */
+  .filtre-grubu {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   /* Ana sayfa: şerit kartları biraz genişler, haber görseli 16:9 olur */

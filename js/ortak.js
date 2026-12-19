@@ -3,6 +3,7 @@
      1. Hamburger menü (aç/kapat, Esc, dışarı tıklama)
      2. Karanlık/aydınlık tema (tercih localStorage'da)
      3. Kaydırınca beliren bölümler (IntersectionObserver)
+     4. Yatay kayan filtre şeritleri (telefonda kenar solması, klavye)
    Her parça ayrı başlatılır; biri hata verse bile diğerleri
    çalışmaya devam eder.
    ========================================================= */
@@ -193,9 +194,63 @@
 
 
   /* ---------------------------------------------------------
+     4. YATAY KAYAN FİLTRE ŞERİTLERİ
+     Telefonda .filtre-grubu tek satır olur ve yatay kayar (CSS).
+     Burada yalnızca şeridin hangi kenarında gizli düğme kaldığı
+     hesaplanır: --sol-gizli / --sag-gizli sınıfları o kenarda
+     solma (mask) gösterir. Tab ile odaklanan düğme görünür alana
+     kaydırılır. Tablet/masaüstünde şerit kaymadığı için sınıflar
+     kendiliğinden düşer.
+     --------------------------------------------------------- */
+  function filtreSeritleriniKur() {
+    document.querySelectorAll(".filtre-grubu").forEach((serit) => {
+      let bekleyenKare = false;
+
+      function kenarlariGuncelle() {
+        bekleyenKare = false;
+        const tasma = serit.scrollWidth - serit.clientWidth;
+        serit.classList.toggle("filtre-grubu--sol-gizli", tasma > 1 && serit.scrollLeft > 1);
+        serit.classList.toggle("filtre-grubu--sag-gizli", tasma > 1 && serit.scrollLeft < tasma - 1);
+      }
+
+      function birazSonraGuncelle() {
+        if (!bekleyenKare) {
+          bekleyenKare = true;
+          window.requestAnimationFrame(kenarlariGuncelle);
+        }
+      }
+
+      serit.addEventListener("scroll", birazSonraGuncelle, { passive: true });
+
+      // Genişlik değişince (döndürme, pencere) ve düğmeler sonradan
+      // eklenince (haber siteleri, onlu yıllar JS ile gelir) yeniden hesapla
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(birazSonraGuncelle).observe(serit);
+      } else {
+        window.addEventListener("resize", birazSonraGuncelle);
+      }
+      new MutationObserver(birazSonraGuncelle).observe(serit, { childList: true, subtree: true, characterData: true });
+
+      // Klavye: odaklanan düğme solma alanının altında kalmasın
+      serit.addEventListener("focusin", (olay) => {
+        if (serit.scrollWidth > serit.clientWidth && olay.target.matches(".filtre")) {
+          olay.target.scrollIntoView({
+            block: "nearest",
+            inline: "nearest",
+            behavior: hareketAzaltSorgusu.matches ? "auto" : "smooth"
+          });
+        }
+      });
+
+      kenarlariGuncelle();
+    });
+  }
+
+
+  /* ---------------------------------------------------------
      BAŞLAT: her parça kendi try/catch'i içinde
      --------------------------------------------------------- */
-  [menuyuKur, temayiKur, belirmeyiKur].forEach((kurulum) => {
+  [menuyuKur, temayiKur, belirmeyiKur, filtreSeritleriniKur].forEach((kurulum) => {
     try {
       kurulum();
     } catch (hata) {
