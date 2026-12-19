@@ -382,6 +382,19 @@
     detayDugmesi.focus({ preventScroll: true });
   }
 
+  /** Adres "#gezegen-mars" ile açıldıysa (ör. ana sayfadan) o gezegenin
+      kartına git ve detay penceresini aç. Kartlar sonradan oluştuğu
+      için tarayıcı bunu kendisi yapamaz. */
+  function adrestekiGezegeniAc() {
+    const id = decodeURIComponent(window.location.hash.slice(1)).replace(/^gezegen-/, "");
+    const kayit = kartlar.get(id);
+    if (!kayit) {
+      return;
+    }
+    kartaGit(id);
+    detayAc(id, kayit.detayDugmesi);
+  }
+
   function seridiBagla() {
     if (!seritListesi) {
       return;
@@ -590,6 +603,7 @@
       filtreSayilariniGuncelle();
       listeyiGuncelle();
       araclariEtkinlestir(true);
+      adrestekiGezegeniAc();
     } catch (hata) {
       Uzay.hataKutusuGoster(liste, {
         mesaj: "Gezegen verileri yüklenemedi.",
@@ -605,5 +619,6 @@
   olaylariBagla();
   seridiBagla();
   pencereyiBagla();
+  window.addEventListener("hashchange", adrestekiGezegeniAc);
   verileriYukle();
 })();
