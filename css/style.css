@@ -92,33 +92,45 @@
   color-scheme: dark;
 }
 
+/* Aydınlık tema: "Yıldız Atlası"
+   Eski bir astronomi atlası gibi: fildişi kâğıt zemin, lacivert
+   mürekkep yazı, bakır ve koyu camgöbeği vurgular. Değişken ADLARI
+   koyu temadan gelir ve orada üstlendikleri görevi taşır:
+   --renk-camgobegi = birincil vurgu (burada bakır),
+   --renk-mor = ikincil vurgu (burada koyu indigo).
+   Gerçek camgöbeği (bağlantı, veri etiketi, odak) --renk-atlas-camgobegi.
+   Tüm metin renkleri en koyu kâğıt tonunda (#e8dec7) bile WCAG AA
+   (4,5:1) oranını geçer; değerler bölüm 4b'nin başında. */
 .tema-aydinlik {
-  --renk-zemin: #eef1fa;
-  --renk-zemin-koyu: #dfe4f3;
-  --renk-bulutsu-mor: rgba(124, 58, 237, 0.12);
-  --renk-bulutsu-camgobegi: rgba(8, 145, 178, 0.10);
-  --renk-bulutsu-lacivert: rgba(79, 70, 229, 0.08);
-  --renk-yuzey: rgba(255, 255, 255, 0.65);
-  --renk-yuzey-guclu: rgba(255, 255, 255, 0.88);
-  --renk-panel: rgba(244, 246, 252, 0.98);
-  --renk-kenar: rgba(13, 16, 48, 0.12);
-  --renk-kenar-vurgulu: rgba(8, 145, 178, 0.5);
+  --renk-zemin: #f3ecdc;            /* fildişi kâğıt */
+  --renk-zemin-koyu: #e8dec7;       /* koyu kâğıt (bölüm zeminleri) */
+  --renk-kagit: #fbf7ee;            /* kart kâğıdı */
+  --renk-bulutsu-mor: rgba(156, 66, 25, 0.07);      /* kâğıtta soluk sepya lekeler */
+  --renk-bulutsu-camgobegi: rgba(11, 95, 110, 0.05);
+  --renk-bulutsu-lacivert: rgba(120, 88, 40, 0.07);
+  --renk-yuzey: rgba(251, 247, 238, 0.82);
+  --renk-yuzey-guclu: rgba(251, 247, 238, 0.94);
+  --renk-panel: #fbf7ee;
+  --renk-kenar: rgba(20, 33, 61, 0.22);             /* ince mürekkep çizgisi */
+  --renk-kenar-vurgulu: rgba(156, 66, 25, 0.6);
 
-  --renk-metin: #0d1030;
-  --renk-metin-soluk: #474e74;
+  --renk-metin: #14213d;            /* mürekkep: 11,9 */
+  --renk-metin-soluk: #4b5470;      /* soluk mürekkep: 5,6 */
 
-  /* Açık zeminde okunabilsin diye vurgular koyulaştırıldı */
-  --renk-camgobegi: #0e7490;
-  --renk-mor: #7c3aed;
-  --renk-pembe: #be185d;
-  --renk-turuncu: #c2410c;
-  --renk-dugme-metni: #ffffff;
-  --renk-hata: #c81e3d;
+  --renk-camgobegi: #9c4219;        /* bakır: 4,9 */
+  --renk-mor: #3f3a8a;              /* koyu indigo: 7,2 */
+  --renk-pembe: #9b2545;            /* bordo: 5,7 */
+  --renk-turuncu: #7d5700;          /* okra (uyarı): 4,85 */
+  --renk-atlas-camgobegi: #0b5f6e;  /* koyu camgöbeği: 5,5 */
+  --renk-dugme-metni: #fbf7ee;      /* bakır zeminde 6,1 */
+  --renk-hata: #a51d34;             /* 5,6 */
 
-  --renk-yildiz: rgba(13, 16, 48, 0.28);
-  --renk-yildiz-soluk: rgba(13, 16, 48, 0.16);
+  --renk-yildiz: rgba(20, 33, 61, 0.6);
+  --renk-yildiz-soluk: rgba(20, 33, 61, 0.32);
 
-  --golge-parlama: 0 6px 20px rgba(14, 116, 144, 0.25);
+  /* Parlama yerine kâğıt gölgesi: dar, kayık ve sıcak */
+  --golge-kagit: 2px 3px 0 rgba(20, 33, 61, 0.07), 0 10px 24px -8px rgba(74, 52, 20, 0.22);
+  --golge-parlama: 3px 4px 0 rgba(20, 33, 61, 0.1), 0 14px 30px -10px rgba(74, 52, 20, 0.3);
 
   color-scheme: light;
 }
@@ -4685,6 +4697,53 @@ html:has(.gezegen-detay[open]) {
     backdrop-filter: none;
     background: rgba(4, 5, 15, 0.88);
   }
+}
+
+
+/* ---------------------------------------------------------
+   11b. AYDINLIK TEMA: YILDIZ ATLASI
+   Renkler bölüm 1'deki .tema-aydinlik bloğunda. Buradaki kurallar
+   yalnızca <html class="tema-aydinlik"> iken geçerlidir; koyu
+   temaya dokunmaz. Animasyon kısaltması (animation:) burada
+   kullanılmaz: sondaki "animasyonlar durur" kuralını ezmesin.
+   --------------------------------------------------------- */
+
+/* Vurgu rolleri: bakır birincil (değişkenlerle gelir); bağlantı,
+   odak halkası ve küçük veri etiketleri koyu camgöbeği.
+   :where() özgüllüğü sıfırlar: yalnızca temel "a" kuralının
+   yerine geçer, düğme ve menü bağlantılarının kendi rengini ezmez. */
+:where(.tema-aydinlik) a {
+  color: var(--renk-atlas-camgobegi);
+}
+
+:where(.tema-aydinlik) a:hover {
+  color: var(--renk-camgobegi);
+}
+
+.tema-aydinlik .ust-etiket,
+.tema-aydinlik .hud-panel__baslik,
+.tema-aydinlik .haber-kart__site,
+.tema-aydinlik .akis-satiri__site,
+.tema-aydinlik .ajans-etiketi,
+.tema-aydinlik .gezegen-detay__ara-baslik,
+.tema-aydinlik .basari-karti__etiket {
+  color: var(--renk-atlas-camgobegi);
+}
+
+:where(.tema-aydinlik) :focus-visible {
+  outline-color: var(--renk-atlas-camgobegi);
+}
+
+/* Tür renkleri: kayaç bakır, gaz devi indigo, buz devi camgöbeği */
+.tema-aydinlik .tur-etiketi--kayac,
+.tema-aydinlik .tur-etiketi--gorev-robotik  { --tur-rengi: var(--renk-camgobegi); }
+.tema-aydinlik .tur-etiketi--buz-devi,
+.tema-aydinlik .tur-etiketi--gorev-uydu,
+.tema-aydinlik .tur-etiketi--gorev-teleskop { --tur-rengi: var(--renk-atlas-camgobegi); }
+
+/* Mürekkepte parlama olmaz: renkli hâleler düz işarete döner */
+.tema-aydinlik .tur-etiketi::before {
+  box-shadow: none;
 }
 
 

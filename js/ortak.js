@@ -133,7 +133,7 @@
       temaDugmesi.setAttribute("aria-pressed", String(aydinlik));
       temaDugmesi.setAttribute("title", aydinlik ? "Karanlık temaya geç" : "Aydınlık temaya geç");
       if (temaRengiEtiketi) {
-        temaRengiEtiketi.setAttribute("content", aydinlik ? "#eef1fa" : "#070a1f");
+        temaRengiEtiketi.setAttribute("content", aydinlik ? "#f3ecdc" : "#070a1f");
       }
     }
 
