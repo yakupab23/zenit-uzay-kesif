@@ -3682,6 +3682,7 @@ html:has(.gezegen-detay[open]) {
     padding: 0;
     border: 0;
     background: none;
+    box-shadow: none;           /* telefondaki panel gölgesi masaüstünde kalmasın */
     opacity: 1;
     visibility: visible;
     transform: none;
