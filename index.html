@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#070a1f">
   <!-- Tema ve "js" sınıfı sayfa çizilmeden uygulansın diye defer YOK -->
   <script src="js/baslangic.js"></script>
-  <title>Zenit · Evreni keşfet</title>
+  <title>Zenit · Başını kaldır</title>
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="img/favicon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -61,13 +61,31 @@
 
   <main id="ana-icerik">
       <section class="giris" aria-labelledby="giris-baslik">
-        <p class="ust-etiket">T+00:00:00 · Görev başladı</p>
-        <h1 id="giris-baslik">Evreni keşfet</h1>
-        <p class="giris__metin">Güneş Sistemi'nin gezegenlerini incele, insanlığın uzaydaki dönüm noktalarını izle ve uzaydan gelen son haberleri takip et.</p>
-        <div class="giris__dugmeler">
-          <a class="dugme dugme--birincil" href="gezegenler.html">Gezegenleri keşfet</a>
-          <a class="dugme dugme--ikincil" href="gorevler.html">Görevlere göz at</a>
+        <div class="giris__metin-alani">
+          <p class="giris__durum">
+            <span class="canli-nokta" aria-hidden="true"></span>
+            <span class="giris__sayac" id="gorev-sayaci" role="timer" aria-label="Sayfada geçen süre">T+00:00:00</span>
+            <span aria-hidden="true">·</span>
+            <span>GÖZLEM SÜRÜYOR</span>
+          </p>
+          <p class="ust-etiket">İrtifa 90° · Zenit</p>
+          <h1 id="giris-baslik">Başını<br> kaldır.</h1>
+          <p class="giris__metin">Zenit, gökyüzünde tam tepende duran noktadır: ufuktan 90 derece yukarısı. Gezegenlere, uzay görevlerine ve uzaydan gelen son haberlere oradan bak.</p>
+          <div class="giris__dugmeler">
+            <a class="dugme dugme--birincil" href="gezegenler.html">Gezegenleri keşfet <span class="dugme__ok" aria-hidden="true">→</span></a>
+            <a class="dugme dugme--ikincil" href="gorevler.html">Zaman çizelgesi</a>
+          </div>
         </div>
+
+        <figure class="giris__gorsel">
+          <div class="giris__gorsel-parallax" id="giris-parallax">
+            <img class="giris__gezegen" src="img/jupiter-buyuk.webp" width="1160" height="1160" fetchpriority="high"
+                 alt="Bulut kuşakları ve Büyük Kırmızı Leke ile Jüpiter; Cassini uzay aracının görüntülerinden oluşturulan gerçek renkli küre">
+            <!-- Veri etiketleri anasayfa.js ile data.json'dan oluşturulur -->
+            <ul class="hud-etiketler" id="hud-etiketler" aria-label="Jüpiter verileri"></ul>
+          </div>
+          <figcaption class="gorsel-gizli">Jüpiter. Görsel: NASA / JPL, Cassini.</figcaption>
+        </figure>
       </section>
 
       <section class="bolum belir" id="one-cikan-gezegenler" aria-labelledby="one-cikan-baslik">

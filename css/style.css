@@ -156,6 +156,15 @@ body {
     linear-gradient(180deg, var(--renk-zemin) 0%, var(--renk-zemin-koyu) 100%);
   background-attachment: fixed;
   transition: background-color var(--gecis), color var(--gecis);
+  /* Sağdan taşan hero görseli yatay kaydırma çubuğu açmasın.
+     "clip", "hidden"dan farklı olarak yapışkan header'ı bozmaz. */
+  overflow-x: clip;
+}
+
+/* html'de de tanımlı olmalı: yoksa body'nin değeri pencereye aktarılır
+   ve body'nin kendisi kırpmaz. */
+html {
+  overflow-x: clip;
 }
 
 main {
@@ -758,14 +767,64 @@ body::after {
    8. SAYFA BÖLÜMLERİ
    (Kartlar, filtreler vb. ilgili sayfanın adımında eklenecek.)
    --------------------------------------------------------- */
-/* Ana sayfa giriş bölümü */
+/* ===== Ana sayfa giriş bölümü (hero) =====
+   Telefon: Jüpiter başlığın arkasında, sağdan taşan soluk bir küre.
+   Masaüstü: sağ yarıda büyük küre + HUD veri etiketleri. */
 .giris {
-  padding-block: var(--bosluk-6) var(--bosluk-5);
+  position: relative;
+  isolation: isolate;            /* görsel z-index:-1 ile metnin arkasında kalsın */
+  padding-block: var(--bosluk-5) var(--bosluk-6);
+}
+
+.giris__metin-alani {
+  position: relative;
+  max-width: 40rem;
+}
+
+/* Canlı görev sayacı satırı */
+.giris__durum {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--bosluk-2);
+  margin-bottom: var(--bosluk-5);
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--renk-kenar);
+  background: var(--renk-yuzey);
+  font-family: var(--yazi-veri);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: var(--renk-metin-soluk);
+}
+
+.giris__sayac {
+  color: var(--renk-camgobegi);
+  font-variant-numeric: tabular-nums;   /* rakamlar zıplamasın */
+}
+
+.canli-nokta {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--renk-turuncu);
+  box-shadow: 0 0 0 0 var(--renk-turuncu);
+  animation: canli-nabiz 2s ease-out infinite;
+}
+
+@keyframes canli-nabiz {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--renk-turuncu) 70%, transparent); }
+  100% { box-shadow: 0 0 0 0.6rem transparent; }
 }
 
 .giris h1 {
-  font-size: clamp(2.5rem, 12vw, 7.5rem);   /* kısa kelimeler, daha iri */
-  background: linear-gradient(100deg, var(--renk-metin) 30%, var(--renk-camgobegi) 70%, var(--renk-mor));
+  /* "KALDIR." ≈ 7,5em genişliğinde; tek satıra sığsın */
+  font-size: clamp(2.5rem, 11vw, 5.75rem);
+  line-height: 1.1;
+  /* Gradyan yazı yalnızca kutunun içini boyar; üst/alt dolgu
+     İ'nin noktasını ve Ş'nin çengelini kutunun içine alır. */
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  background: linear-gradient(100deg, var(--renk-metin) 35%, var(--renk-camgobegi) 75%, var(--renk-mor));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -782,6 +841,91 @@ body::after {
   flex-wrap: wrap;
   gap: var(--bosluk-3);
   margin-top: var(--bosluk-5);
+}
+
+/* Jüpiter görseli */
+.giris__gorsel {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: calc(-1 * var(--kenar-boslugu) - 30vw);   /* sağ kenardan taşar */
+  width: 95vw;
+  margin: 0;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.giris__gorsel-parallax {
+  position: relative;
+  will-change: transform;
+}
+
+.giris__gezegen {
+  width: 100%;
+  border-radius: 50%;
+  /* Siyah uzay zeminini at: yalnızca gezegen diski görünsün */
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 86%, transparent 88.5%);
+  mask-image: radial-gradient(circle closest-side, #000 86%, transparent 88.5%);
+  animation: gezegen-donusu 320s linear infinite;
+}
+
+@keyframes gezegen-donusu {
+  to { transform: rotate(360deg); }
+}
+
+/* HUD veri etiketleri (anasayfa.js data.json'dan doldurur).
+   Her etiketin başındaki nokta, --x / --y ile verilen yere (gezegenin
+   üstündeki bir noktaya) oturur; çizgi ve yazı sağa doğru uzanır. */
+.hud-etiketler {
+  display: none;               /* telefonda yer yok */
+}
+
+.hud-etiket {
+  position: absolute;
+  left: calc(var(--x) - 0.275rem);   /* noktanın merkezi tam --x'te */
+  top: var(--y);
+  display: flex;
+  flex-direction: row-reverse;       /* DOM: yazı-çizgi-nokta → ekranda nokta-çizgi-yazı */
+  align-items: center;
+  transform: translateY(-50%);
+  font-family: var(--yazi-veri);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: var(--renk-metin);
+  opacity: 0;
+  animation: etiket-belirme 600ms ease forwards;
+  animation-delay: var(--gecikme, 0ms);
+}
+
+.hud-etiket__metin {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--renk-kenar-vurgulu);
+  background: var(--renk-panel);
+}
+
+.hud-etiket__cizgi {
+  width: 2.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--renk-camgobegi), var(--renk-kenar-vurgulu));
+}
+
+.hud-etiket__nokta {
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1px solid var(--renk-camgobegi);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--renk-camgobegi);
+}
+
+/* Noktaların gezegen üzerindeki yerleri (kare görselin yüzdesi) */
+.hud-etiket--1 { --x: 22%; --y: 22%; --gecikme: 300ms; }
+.hud-etiket--2 { --x: 12%; --y: 52%; --gecikme: 550ms; }
+.hud-etiket--3 { --x: 24%; --y: 79%; --gecikme: 800ms; }
+
+@keyframes etiket-belirme {
+  from { opacity: 0; transform: translate(0.75rem, -50%); }
+  to   { opacity: 1; transform: translate(0, -50%); }
 }
 
 /* Alt sayfaların başlık bölümü */
@@ -1045,7 +1189,14 @@ body::after {
   }
 
   .giris {
-    padding-block: 6rem var(--bosluk-6);
+    padding-block: var(--bosluk-6);
+  }
+
+  .giris__gorsel {
+    top: var(--bosluk-5);
+    right: calc(-1 * var(--kenar-boslugu) - 16vw);
+    width: 68vw;
+    opacity: 0.55;
   }
 
   .cagri {
@@ -1126,6 +1277,31 @@ body::after {
   .site-alt__menu ul {
     flex-direction: column;
   }
+
+  /* Hero: metin solda, Jüpiter sağ yarıda ve ekranın sağ
+     kenarından görsel genişliğinin ~%22'si kadar taşar */
+  .giris {
+    --gorsel-genislik: min(58vw, 50rem);
+    min-height: min(88vh, 52rem);
+    display: flex;
+    align-items: center;
+  }
+
+  .giris__metin-alani {
+    max-width: 46rem;
+  }
+
+  .giris__gorsel {
+    top: 50%;
+    right: calc((100% - 100vw) / 2 - var(--gorsel-genislik) * 0.22);
+    width: var(--gorsel-genislik);
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+
+  .hud-etiketler {
+    display: block;
+  }
 }
 
 
@@ -1150,5 +1326,9 @@ body::after {
   .belirme-hazir .belir {
     opacity: 1;
     transform: none;
+  }
+
+  .hud-etiket {
+    opacity: 1;
   }
 }
