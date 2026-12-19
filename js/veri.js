@@ -6,6 +6,7 @@
 
      Uzay.veriGetir(adres)            → fetch + async/await, JSON döndürür
      Uzay.ogeOlustur(etiket, sinif, metin)
+     Uzay.svgIkonOlustur(yolVerisi)   → çizgi ikonlu <svg> (boyut CSS'ten değiştirilebilir)
      Uzay.yukleniyorGoster(hedef, adet)
      Uzay.yuklemeyiBitir(hedef)
      Uzay.hataKutusuGoster(hedef, ayarlar)
@@ -231,6 +232,7 @@
     dosyadanAcildi,
     veriGetir,
     ogeOlustur,
+    svgIkonOlustur,
     yukleniyorGoster,
     yuklemeyiBitir,
     hataKutusuGoster,

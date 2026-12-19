@@ -64,14 +64,104 @@
         <p class="ust-etiket">Güneş Sistemi</p>
         <h1 id="sayfa-baslik">Gezegenler</h1>
         <p>Sekiz gezegen ve bir cüce gezegen. Ara, türe göre filtrele, beğendiklerini favorilerine ekle.</p>
+
+        <!-- Yörünge şeridi: gezegenler Güneş'e uzaklıklarına göre dizilir (JS doldurur) -->
+        <div class="yorunge-seridi" id="yorunge-seridi" hidden>
+          <p class="yorunge-seridi__etiket">Güneş'e uzaklık · logaritmik ölçek · boyutlar temsilî</p>
+          <div class="yorunge-seridi__kaydirma">
+            <div class="yorunge-seridi__hat">
+              <span class="yorunge-seridi__gunes" aria-hidden="true"></span>
+              <ol class="yorunge-seridi__liste" id="yorunge-listesi" aria-label="Gezegenler, Güneş'e yakından uzağa"></ol>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="bolum belir" aria-labelledby="gezegen-liste-baslik">
         <h2 id="gezegen-liste-baslik" class="gorsel-gizli">Gezegen listesi</h2>
-        <div class="arac-cubugu" id="gezegen-arac-cubugu"></div>
+
+        <form class="arac-cubugu" id="gezegen-arac-cubugu" role="search" aria-label="Gezegenleri ara ve filtrele">
+          <div class="arac-cubugu__alan arac-cubugu__alan--arama">
+            <label class="alan-etiketi" for="gezegen-ara">Ara</label>
+            <div class="arama-kutusu">
+              <svg class="arama-kutusu__ikon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input class="arama-kutusu__girdi" type="search" id="gezegen-ara" name="ara" placeholder="ör. Satürn" autocomplete="off" spellcheck="false" disabled>
+            </div>
+          </div>
+
+          <div class="arac-cubugu__alan arac-cubugu__alan--siralama">
+            <label class="alan-etiketi" for="gezegen-sirala">Sırala</label>
+            <select class="secim-kutusu" id="gezegen-sirala" name="sirala" disabled>
+              <option value="uzaklik">Güneş'e uzaklık</option>
+              <option value="cap">Çap (büyükten küçüğe)</option>
+              <option value="uydu">Uydu sayısı (çoktan aza)</option>
+              <option value="ad">Ad (A–Z)</option>
+            </select>
+          </div>
+
+          <fieldset class="arac-cubugu__alan arac-cubugu__alan--filtre">
+            <legend class="alan-etiketi">Tür</legend>
+            <div class="filtre-grubu" id="gezegen-filtreleri">
+              <button class="filtre filtre--etkin" type="button" data-filtre="tumu" aria-pressed="true" disabled>Tümü <span class="filtre__sayi" data-sayi="tumu"></span></button>
+              <button class="filtre" type="button" data-filtre="kayac" aria-pressed="false" disabled>Kayaç <span class="filtre__sayi" data-sayi="kayac"></span></button>
+              <button class="filtre" type="button" data-filtre="gaz-devi" aria-pressed="false" disabled>Gaz devi <span class="filtre__sayi" data-sayi="gaz-devi"></span></button>
+              <button class="filtre" type="button" data-filtre="buz-devi" aria-pressed="false" disabled>Buz devi <span class="filtre__sayi" data-sayi="buz-devi"></span></button>
+              <button class="filtre" type="button" data-filtre="cuce" aria-pressed="false" disabled>Cüce <span class="filtre__sayi" data-sayi="cuce"></span></button>
+              <button class="filtre filtre--favori" type="button" data-filtre="favoriler" aria-pressed="false" disabled>
+                <svg class="filtre__ikon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z" fill="currentColor"/></svg>
+                Favoriler <span class="filtre__sayi" data-sayi="favoriler"></span>
+              </button>
+            </div>
+          </fieldset>
+        </form>
+
         <p class="sonuc-sayisi" id="gezegen-sonuc-sayisi" aria-live="polite"></p>
         <div class="gezegen-izgarasi" id="gezegen-listesi"></div>
+
+        <div class="bos-sonuc hud-cerceve" id="gezegen-bos" hidden>
+          <p class="bos-sonuc__baslik" id="gezegen-bos-baslik"></p>
+          <p class="bos-sonuc__ipucu" id="gezegen-bos-ipucu"></p>
+          <button class="dugme dugme--ikincil" type="button" id="gezegen-temizle">Filtreleri temizle</button>
+        </div>
       </section>
+
+      <!-- Detay penceresi: içerik bir karttaki "Detay" düğmesiyle doldurulur -->
+      <dialog class="gezegen-detay" id="gezegen-detay" aria-labelledby="detay-ad">
+        <div class="gezegen-detay__ic hud-cerceve">
+          <button class="gezegen-detay__kapat" type="button" id="detay-kapat" aria-label="Pencereyi kapat">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+
+          <div class="gezegen-detay__gorsel-alani">
+            <img class="gezegen-detay__gorsel" id="detay-gorsel" alt="" width="640" height="640">
+          </div>
+
+          <div class="gezegen-detay__icerik">
+            <p class="tur-etiketi" id="detay-tur"></p>
+            <h2 class="gezegen-detay__ad" id="detay-ad"></h2>
+            <p class="gezegen-detay__ozet" id="detay-ozet"></p>
+
+            <button class="dugme dugme--ikincil gezegen-detay__favori" type="button" id="detay-favori" aria-pressed="false">
+              <svg class="yildiz-ikonu" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z"/></svg>
+              <span id="detay-favori-metin">Favorilere ekle</span>
+            </button>
+
+            <h3 class="gezegen-detay__ara-baslik">Veriler</h3>
+            <dl class="veri-tablosu" id="detay-veriler"></dl>
+
+            <h3 class="gezegen-detay__ara-baslik">İlginç bilgiler</h3>
+            <ul class="gezegen-detay__ilginc" id="detay-ilginc"></ul>
+
+            <p class="gezegen-detay__kaynak">
+              Veri: <a id="detay-veri-kaynagi" href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" target="_blank" rel="noopener noreferrer">NASA Planetary Fact Sheet</a>
+              · Görsel: <a id="detay-gorsel-kaynagi" href="https://images.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA</a>
+            </p>
+          </div>
+        </div>
+      </dialog>
   </main>
 
   <footer class="site-alt">
