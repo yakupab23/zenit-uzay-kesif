@@ -135,9 +135,20 @@
       </section>
 
       <section class="cagri belir" aria-labelledby="cagri-baslik">
-        <h2 id="cagri-baslik">Gökyüzünde bir şey mi gördün?</h2>
-        <p>Gözlemini bize bildir; meteor, gezegen ya da tanımlayamadığın bir ışık olabilir.</p>
-        <a class="dugme dugme--birincil" href="iletisim.html">Gözlem bildir</a>
+        <div class="cagri__metin">
+          <h2 id="cagri-baslik">Gökyüzünde bir şey mi gördün?</h2>
+          <p>Gözlemini bize bildir; meteor, gezegen ya da tanımlayamadığın bir ışık olabilir.</p>
+          <a class="dugme dugme--birincil" href="iletisim.html">Gözlem bildir</a>
+        </div>
+
+        <!-- Süs: dönen radar taraması. Saf CSS (halkalar gradyan, tarama
+             dönen conic-gradient); hareket azaltılınca durur. -->
+        <div class="radar" aria-hidden="true">
+          <span class="radar__tarama"></span>
+          <span class="radar__iz"></span>
+          <span class="radar__iz"></span>
+          <span class="radar__iz"></span>
+        </div>
       </section>
   </main>
 

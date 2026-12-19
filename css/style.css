@@ -1106,6 +1106,122 @@ body::after {
   color: var(--renk-metin-soluk);
 }
 
+/* Telefon ve tablette radar sağ üst köşede, metnin arkasında silik
+   durur; masaüstünde metnin sağına geçer (aşağıda medya sorgusu) */
+.cagri {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cagri__metin {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bosluk-3);
+}
+
+/* ===== Radar =====
+   Halkalar: repeating-radial-gradient (yarıçapın %25'inde bir)
+   Eksenler: iki ince doğrusal gradyan
+   Kenar çentikleri: ::before, repeating-conic-gradient + halka maskesi
+   Tarama: dönen conic-gradient; parlak kenar önde, iz arkada söner
+   İzler: tarama üzerlerinden geçtiği anda parlar (aynı 4 sn döngü) */
+.radar {
+  --radar-renk: var(--renk-camgobegi);
+  --tur-suresi: 4s;
+  --yaricap: 5rem;
+  position: absolute;
+  z-index: -1;
+  top: -2.5rem;
+  right: -2.5rem;
+  width: calc(var(--yaricap) * 2);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--radar-renk) 45%, transparent);
+  border-radius: 50%;
+  background:
+    linear-gradient(transparent calc(50% - 0.5px), color-mix(in srgb, var(--radar-renk) 30%, transparent) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--radar-renk) 30%, transparent) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    repeating-radial-gradient(circle closest-side, transparent 0 calc(25% - 1px), color-mix(in srgb, var(--radar-renk) 28%, transparent) calc(25% - 1px) 25%),
+    radial-gradient(circle closest-side, color-mix(in srgb, var(--radar-renk) 8%, transparent), transparent);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Dış kenarda 10 derecede bir çentik */
+.radar::before {
+  content: "";
+  position: absolute;
+  inset: -0.6rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--radar-renk) 60%, transparent) 0 0.6deg, transparent 0.6deg 10deg);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent calc(100% - 0.45rem), #000 calc(100% - 0.45rem));
+  mask-image: radial-gradient(circle closest-side, transparent calc(100% - 0.45rem), #000 calc(100% - 0.45rem));
+}
+
+/* Merkez noktası */
+.radar::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--radar-renk);
+  box-shadow: 0 0 10px var(--radar-renk);
+  transform: translate(-50%, -50%);
+}
+
+.radar__tarama {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    transparent 0deg 290deg,
+    color-mix(in srgb, var(--radar-renk) 8%, transparent) 300deg,
+    color-mix(in srgb, var(--radar-renk) 45%, transparent) 357deg,
+    var(--radar-renk) 359deg 360deg
+  );
+  animation: radar-donus var(--tur-suresi) linear infinite;
+}
+
+@keyframes radar-donus {
+  to { transform: rotate(360deg); }
+}
+
+/* İz: --aci (tepeden saat yönünde, derece; birimsiz sayı) ve
+   --uzaklik (merkezden, yarıçapın oranı: 0–1) ile yerleşir.
+   Gecikme = taramanın o açıya varış süresi (açı / 360 × tur süresi). */
+.radar__iz {
+  --aci: 0;
+  --uzaklik: 0.5;
+  --konum: rotate(calc(var(--aci) * 1deg)) translateY(calc(var(--uzaklik) * var(--yaricap) * -1));
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem 0 0 -0.25rem;
+  border-radius: 50%;
+  background: var(--radar-renk);
+  box-shadow: 0 0 8px var(--radar-renk);
+  transform: var(--konum);
+  animation: radar-iz var(--tur-suresi) linear infinite;
+  animation-delay: calc(var(--tur-suresi) * var(--aci) / 360);
+}
+
+.radar__iz:nth-of-type(2) { --aci: 58;  --uzaklik: 0.62; }
+.radar__iz:nth-of-type(3) { --aci: 154; --uzaklik: 0.38; }
+.radar__iz:nth-of-type(4) { --aci: 251; --uzaklik: 0.78; }
+
+/* Tarama geçince parlayıp büyür, sonra yavaşça söner */
+@keyframes radar-iz {
+  0%        { opacity: 1; transform: var(--konum) scale(1.5); }
+  12%       { transform: var(--konum) scale(1); }
+  70%, 100% { opacity: 0.12; }
+}
+
 
 /* ===== Araç çubuğu: arama, sıralama, filtre düğmeleri =====
    Gezegenler, haberler ve görevler sayfalarında ortak.
@@ -3886,6 +4002,26 @@ html:has(.gezegen-detay[open]) {
     margin-right: 0;
   }
 
+  /* Çağrı bandı: radar metnin sağında, akışta ve tam görünür
+     (tablette metin sütunu çok daralacağı için yalnız masaüstünde) */
+  .cagri {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bosluk-5);
+  }
+
+  .radar {
+    --yaricap: 5.75rem;
+    position: relative;
+    z-index: auto;
+    top: auto;
+    right: auto;
+    flex: 0 0 auto;
+    margin-right: var(--bosluk-3);
+    opacity: 1;
+  }
+
   /* Sayfa başı (Grid): etiket ve dev başlık tam genişlik (kelime
      bölünmesin), altında açıklama solda, HUD paneli sağda.
      .sayfa-basi__metin "display: contents" ile kendi kutusunu
@@ -4208,5 +4344,11 @@ html:has(.gezegen-detay[open]) {
 
   .hud-etiket {
     opacity: 1;
+  }
+
+  /* Radar durur: tarama tepede sabit, izler tam görünür */
+  .radar__tarama,
+  .radar__iz {
+    animation: none;
   }
 }
