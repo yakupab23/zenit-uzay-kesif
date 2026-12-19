@@ -2090,6 +2090,347 @@ html:has(.gezegen-detay[open]) {
 }
 
 
+/* ===== Görevler sayfası: araç çubuğu (ajans + onlu yıl) ===== */
+.arac-cubugu--gorev {
+  grid-template-areas:
+    "siralama"
+    "filtre";
+}
+
+
+/* ===== Zaman çizelgesi =====
+   Telefon/tablet: çizgi solda, kartlar sağında tek sütun.
+   Masaüstü: çizgi ortada, kartlar sağlı sollu; kartın karşısında
+   büyük, içi boş yıl yazısı. Çizgi kaydırdıkça yukarıdan aşağı
+   dolar (scaleY), ucunda bir roket iner (translateY). */
+.zaman-cizelgesi {
+  --hat-x: 0.9rem;                 /* çizginin soldan uzaklığı */
+  position: relative;
+  padding-block: var(--bosluk-3);
+}
+
+.zaman-cizelgesi__hat {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--hat-x);
+  width: 2px;
+  background: var(--renk-kenar);
+  transform: translateX(-50%);
+}
+
+.zaman-cizelgesi--yukleniyor .zaman-cizelgesi__hat {
+  display: none;
+}
+
+.zaman-cizelgesi__dolgu {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--renk-camgobegi), var(--renk-mor) 60%, var(--renk-pembe));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--renk-camgobegi) 60%, transparent);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+
+/* Roket: burnu aşağı bakar, alevi yukarıda titrer */
+.zaman-cizelgesi__roket {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  color: var(--renk-camgobegi);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--renk-camgobegi) 70%, transparent));
+  opacity: 0;
+  transform: translate(-50%, 0);
+  transition: opacity var(--gecis);
+}
+
+.zaman-cizelgesi__roket svg {
+  transform: rotate(180deg);
+}
+
+.zaman-cizelgesi--basladi .zaman-cizelgesi__roket {
+  opacity: 1;
+}
+
+.zaman-cizelgesi__alev {
+  fill: var(--renk-turuncu);
+  transform-origin: 12px 17.5px;
+  animation: alev-titresimi 180ms ease-in-out infinite alternate;
+}
+
+/* Sona varınca motor susar */
+.zaman-cizelgesi--bitti .zaman-cizelgesi__alev {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes alev-titresimi {
+  from { transform: scaleY(0.7); opacity: 0.7; }
+  to   { transform: scaleY(1.15); opacity: 1; }
+}
+
+.zaman-cizelgesi__liste {
+  display: grid;
+  gap: var(--bosluk-5);
+}
+
+/* Tek görev satırı: telefonda üstte yıl, altında kart */
+.zaman-ogesi {
+  position: relative;
+  display: grid;
+  gap: var(--bosluk-2);
+  padding-left: calc(var(--hat-x) + 1.9rem);
+}
+
+/* Çizgi üzerindeki elmas işaret */
+.zaman-ogesi__nokta {
+  position: absolute;
+  top: 1rem;                       /* yılın ortasına hizalı */
+  left: var(--hat-x);
+  z-index: 1;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--renk-camgobegi);
+  background: var(--renk-zemin);
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: background-color var(--gecis), box-shadow var(--gecis);
+}
+
+/* Süren görev: dolu işaret ve nabız */
+.zaman-ogesi__nokta--suruyor {
+  background: var(--renk-camgobegi);
+  animation: gorev-nabzi 2s ease-out infinite;
+}
+
+@keyframes gorev-nabzi {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--renk-camgobegi) 70%, transparent); }
+  100% { box-shadow: 0 0 0 0.7rem transparent; }
+}
+
+.zaman-ogesi:hover .zaman-ogesi__nokta,
+.zaman-ogesi:focus-within .zaman-ogesi__nokta {
+  background: var(--renk-camgobegi);
+  box-shadow: 0 0 12px var(--renk-camgobegi);
+}
+
+/* Büyük, içi boş yıl: "1969" */
+.zaman-ogesi__yil {
+  font-family: var(--yazi-baslik);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--renk-kenar-vurgulu);
+  transition: color var(--gecis), -webkit-text-stroke-color var(--gecis);
+}
+
+.zaman-ogesi:hover .zaman-ogesi__yil,
+.zaman-ogesi:focus-within .zaman-ogesi__yil {
+  color: color-mix(in srgb, var(--renk-camgobegi) 18%, transparent);
+  -webkit-text-stroke-color: var(--renk-camgobegi);
+}
+
+/* Görev kartı */
+.gorev-kart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-2);
+  min-width: 0;
+  padding: var(--bosluk-4);
+  border: 1px solid var(--renk-kenar);
+  border-radius: var(--kose);
+  background: var(--renk-yuzey);
+  -webkit-backdrop-filter: blur(var(--cam-bulaniklik));
+  backdrop-filter: blur(var(--cam-bulaniklik));
+  transition: border-color var(--gecis), box-shadow var(--gecis), transform var(--gecis);
+}
+
+.zaman-ogesi:hover .gorev-kart,
+.gorev-kart:focus-within {
+  border-color: var(--renk-kenar-vurgulu);
+  box-shadow: var(--golge-parlama);
+}
+
+/* "Fırlatma · 16 Temmuz 1969" ve durum rozeti */
+.gorev-kart__ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bosluk-2) var(--bosluk-3);
+  font-family: var(--yazi-veri);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--renk-metin-soluk);
+}
+
+.durum-rozeti {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--renk-kenar);
+  font-family: var(--yazi-veri);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-metin-soluk);
+}
+
+.durum-rozeti--suruyor {
+  border-color: var(--renk-kenar-vurgulu);
+  color: var(--renk-camgobegi);
+}
+
+.durum-rozeti--suruyor::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+/* Görev türü renkleri (tür etiketi gezegenlerdekiyle aynı yapı) */
+.tur-etiketi--gorev-insanli  { --tur-rengi: var(--renk-pembe); }
+.tur-etiketi--gorev-robotik  { --tur-rengi: var(--renk-turuncu); }
+.tur-etiketi--gorev-uydu     { --tur-rengi: var(--renk-camgobegi); }
+.tur-etiketi--gorev-istasyon { --tur-rengi: var(--renk-mor); }
+.tur-etiketi--gorev-teleskop { --tur-rengi: var(--renk-camgobegi); }
+
+.gorev-kart__ad {
+  font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.7rem);
+}
+
+/* Ajans ve hedef satırları */
+.gorev-kart__bilgiler {
+  display: grid;
+  gap: var(--bosluk-2);
+  margin-block: var(--bosluk-1);
+  padding-block: var(--bosluk-3);
+  border-block: 1px dashed var(--renk-kenar);
+}
+
+.gorev-kart__bilgi {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--bosluk-3);
+}
+
+.gorev-kart__bilgi-etiket {
+  font-family: var(--yazi-veri);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-metin-soluk);
+}
+
+.gorev-kart__bilgi-deger {
+  margin: 0;
+  font-size: 0.95rem;
+  overflow-wrap: break-word;
+}
+
+.gorev-kart__ajanslar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ajans-etiketi {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--renk-kenar-vurgulu);
+  font-family: var(--yazi-veri);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--renk-camgobegi);
+}
+
+/* Özet: kapalıyken iki satır, kaynak gizli */
+.gorev-kart__ozet {
+  color: var(--renk-metin-soluk);
+}
+
+.gorev-kart__ozet > p:first-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.gorev-kart__kaynak {
+  display: none;
+  margin-top: var(--bosluk-3);
+  font-family: var(--yazi-veri);
+  font-size: 0.75rem;
+}
+
+.gorev-kart--acik .gorev-kart__ozet > p:first-child {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+}
+
+.gorev-kart--acik .gorev-kart__ozet {
+  animation: ozet-acilma 400ms ease-out;
+}
+
+.gorev-kart--acik .gorev-kart__kaynak {
+  display: block;
+}
+
+@keyframes ozet-acilma {
+  from { opacity: 0.4; transform: translateY(-0.25rem); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* "Devamını oku +" → açıkken "Kapat ×" */
+.gorev-kart__ac {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  margin-top: var(--bosluk-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--yazi-veri);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-camgobegi);
+  transition: color var(--gecis-hizli);
+}
+
+.gorev-kart__ac:hover,
+.gorev-kart__ac:focus-visible {
+  color: var(--renk-pembe);
+}
+
+.gorev-kart__ac-ok {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid currentColor;
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform var(--gecis);
+}
+
+.gorev-kart--acik .gorev-kart__ac-ok {
+  transform: rotate(45deg);
+}
+
+
 /* ---------------------------------------------------------
    8b. DURUMLAR: kaydırınca belirme, yükleniyor, hata kutusu
    --------------------------------------------------------- */
@@ -2346,6 +2687,21 @@ html:has(.gezegen-detay[open]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* Görevler araç çubuğu: onlu yıllar solda, ajans seçimi sağda */
+  .arac-cubugu--gorev {
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
+    grid-template-areas: "filtre siralama";
+    align-items: start;
+  }
+
+  .zaman-ogesi__yil {
+    font-size: 2.5rem;
+  }
+
+  .zaman-ogesi__nokta {
+    top: 1.25rem;
+  }
+
   .haber-kart--manset {
     grid-column: 1 / -1;
   }
@@ -2471,6 +2827,65 @@ html:has(.gezegen-detay[open]) {
   .haber-kart--manset .haber-kart__govde {
     flex: 0 0 auto;
     padding: var(--bosluk-5);
+  }
+
+  /* Zaman çizelgesi: çizgi ortada, kartlar sağlı sollu.
+     Kart ile karşısındaki yıl aynı satırda iki sütuna oturur;
+     sütun arası boşluğun tam ortasından çizgi geçer. */
+  .zaman-cizelgesi {
+    --hat-x: 50%;
+    --sutun-arasi: 5rem;
+  }
+
+  .zaman-cizelgesi__liste {
+    gap: var(--bosluk-4);
+  }
+
+  .zaman-ogesi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    column-gap: var(--sutun-arasi);
+    padding-left: 0;
+  }
+
+  .zaman-ogesi__nokta {
+    top: 50%;
+  }
+
+  .zaman-ogesi__yil {
+    grid-row: 1;
+    font-size: 4.5rem;
+  }
+
+  .zaman-ogesi .gorev-kart {
+    grid-row: 1;
+  }
+
+  .zaman-ogesi--sol .gorev-kart { grid-column: 1; }
+  .zaman-ogesi--sol .zaman-ogesi__yil { grid-column: 2; justify-self: start; }
+  .zaman-ogesi--sag .gorev-kart { grid-column: 2; }
+  .zaman-ogesi--sag .zaman-ogesi__yil { grid-column: 1; justify-self: end; }
+
+  /* Karttan çizgiye uzanan ince bağlantı */
+  .zaman-ogesi .gorev-kart::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: calc(var(--sutun-arasi) / 2 - 0.6rem);
+    height: 1px;
+    background: var(--renk-kenar-vurgulu);
+  }
+
+  .zaman-ogesi--sol .gorev-kart::before { left: 100%; }
+  .zaman-ogesi--sag .gorev-kart::before { right: 100%; }
+
+  /* Kaydırınca kartlar kendi tarafından kayarak gelir */
+  .belirme-hazir .zaman-ogesi--sol.belir:not(.belir--gorunur) {
+    transform: translateX(-2rem);
+  }
+
+  .belirme-hazir .zaman-ogesi--sag.belir:not(.belir--gorunur) {
+    transform: translateX(2rem);
   }
 
   .yorunge-seridi__hat {
