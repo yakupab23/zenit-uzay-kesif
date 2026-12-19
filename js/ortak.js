@@ -5,6 +5,7 @@
      3. Kaydırınca beliren bölümler (IntersectionObserver)
      4. Yatay kayan filtre şeritleri (telefonda kenar solması, klavye)
      5. Katmanlı yıldız parallax'ı (kaydırınca katmanlar farklı hızda)
+     6. Kartlarda 3B eğilme + imleci izleyen ışık (yalnız fareli cihaz)
    Her parça ayrı başlatılır; biri hata verse bile diğerleri
    çalışmaya devam eder.
    ========================================================= */
@@ -299,9 +300,104 @@
 
 
   /* ---------------------------------------------------------
+     6. KARTLARDA 3B EĞİLME + IŞIK
+     Fare kartın üzerinde gezdikçe kart o yöne hafifçe eğilir ve
+     imlecin altında yumuşak bir ışık belirir (CSS: --isik-x/-y).
+     - Yalnızca fareli cihazlarda (hover + ince imleç); dokunmatikte
+       ve "hareketi azalt" açıkken hiç bağlanmaz.
+     - Kartlar JS ile sonradan oluştuğu için olaylar belgeye bir kez
+       bağlanır (event delegation), kartlara tek tek değil.
+     - Hesap requestAnimationFrame içinde, kare başına bir kez: önce
+       ölç (getBoundingClientRect), sonra yaz (transform).
+     --------------------------------------------------------- */
+  const EGILEN_KARTLAR = ".gezegen-kart, .serit-kart";
+  const EN_FAZLA_EGIM = 7;   // derece
+
+  function egilmeyiKur() {
+    const fareliCihaz = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (!fareliCihaz.matches || hareketAzaltSorgusu.matches) {
+      return;
+    }
+
+    let aktifKart = null;
+    let fareX = 0;
+    let fareY = 0;
+    let bekleyenKare = false;
+
+    function egimiCiz() {
+      bekleyenKare = false;
+      if (!aktifKart) {
+        return;
+      }
+      const kutu = aktifKart.getBoundingClientRect();
+      // 0–1 arası konum; kenarda taşmasın diye sınırlanır
+      const oranX = Math.min(Math.max((fareX - kutu.left) / kutu.width, 0), 1);
+      const oranY = Math.min(Math.max((fareY - kutu.top) / kutu.height, 0), 1);
+      const egimY = (oranX - 0.5) * 2 * EN_FAZLA_EGIM;
+      const egimX = (0.5 - oranY) * 2 * EN_FAZLA_EGIM;
+
+      aktifKart.style.transform =
+        `perspective(900px) rotateX(${egimX.toFixed(2)}deg) rotateY(${egimY.toFixed(2)}deg) translateY(-4px)`;
+      aktifKart.style.setProperty("--isik-x", `${(oranX * 100).toFixed(1)}%`);
+      aktifKart.style.setProperty("--isik-y", `${(oranY * 100).toFixed(1)}%`);
+    }
+
+    function kareIste() {
+      if (!bekleyenKare) {
+        bekleyenKare = true;
+        window.requestAnimationFrame(egimiCiz);
+      }
+    }
+
+    function kartiBirak() {
+      if (!aktifKart) {
+        return;
+      }
+      aktifKart.classList.remove("kart--egik");
+      aktifKart.style.removeProperty("transform");   // CSS geçişiyle düzelir
+      aktifKart = null;
+    }
+
+    document.addEventListener("pointerover", (olay) => {
+      if (olay.pointerType !== "mouse") {
+        return;
+      }
+      const kart = olay.target.closest(EGILEN_KARTLAR);
+      if (kart && kart !== aktifKart) {
+        kartiBirak();
+        aktifKart = kart;
+        kart.classList.add("kart--egik");
+      }
+    });
+
+    document.addEventListener("pointermove", (olay) => {
+      if (aktifKart && olay.pointerType === "mouse") {
+        fareX = olay.clientX;
+        fareY = olay.clientY;
+        kareIste();
+      }
+    }, { passive: true });
+
+    document.addEventListener("pointerout", (olay) => {
+      // Kartın içindeki bir öğeye geçiş "çıkış" sayılmaz
+      if (aktifKart && !aktifKart.contains(olay.relatedTarget)) {
+        kartiBirak();
+      }
+    });
+
+    // Fare dururken sayfa kayarsa kartın altındaki nokta değişir
+    window.addEventListener("scroll", () => {
+      if (aktifKart) {
+        kareIste();
+      }
+    }, { passive: true });
+  }
+
+
+  /* ---------------------------------------------------------
      BAŞLAT: her parça kendi try/catch'i içinde
      --------------------------------------------------------- */
-  [menuyuKur, temayiKur, belirmeyiKur, filtreSeritleriniKur, yildizParallaxiniKur].forEach((kurulum) => {
+  [menuyuKur, temayiKur, belirmeyiKur, filtreSeritleriniKur, yildizParallaxiniKur, egilmeyiKur].forEach((kurulum) => {
     try {
       kurulum();
     } catch (hata) {

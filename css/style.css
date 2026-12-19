@@ -1654,6 +1654,39 @@ fieldset.arac-cubugu__alan {
   transform: translateY(-4px);
 }
 
+/* ===== 3B eğilme + imleç ışığı (ortak.js, yalnız fareli cihaz) =====
+   JS kartı "kart--egik" sınıfıyla işaretler, transform'u ve ışığın
+   konumunu (--isik-x / --isik-y) yazar. Eğilirken geçiş kısalır ki
+   kart fareyi gecikmeden izlesin; fare çıkınca sınıf düşer ve kart
+   normal (daha yavaş) geçişle düzelir. Işık ::after'da: tıklamaları
+   engellemez. */
+.gezegen-kart::after,
+.serit-kart::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: radial-gradient(
+    16rem circle at var(--isik-x, 50%) var(--isik-y, 50%),
+    color-mix(in srgb, var(--renk-camgobegi) 13%, transparent),
+    transparent 65%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--gecis);
+}
+
+.gezegen-kart.kart--egik,
+.serit-kart.kart--egik {
+  transition: transform 120ms ease-out, border-color var(--gecis), box-shadow var(--gecis);
+}
+
+.gezegen-kart.kart--egik::after,
+.serit-kart.kart--egik::after {
+  opacity: 1;
+}
+
 /* İlk yüklemede kartlar sırayla belirir */
 .gezegen-kart--giris {
   animation: kart-giris 600ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--gecikme, 0ms) backwards;
