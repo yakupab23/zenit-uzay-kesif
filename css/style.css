@@ -609,50 +609,114 @@ body::after {
 /* ---------------------------------------------------------
    7. ORTAK BİLEŞENLER
    --------------------------------------------------------- */
-/* Düğmeler */
+/* Düğmeler: HUD tarzı
+   - Dört köşede küçük köşebentler (arka plan gradyanlarıyla çizilir)
+   - Fareyle üzerine gelince ::before üst+sağ, ::after alt+sol
+     kenarı çizer; çerçeve tamamlanınca zemin hafifçe dolar. */
 .dugme {
+  --dugme-vurgu: var(--renk-metin-soluk);
+  --kose-boyu: 0.6rem;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--bosluk-2);
-  min-height: 2.75rem;
-  padding: 0.65rem 1.35rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-weight: 700;
+  min-height: 2.9rem;
+  padding: 0.75rem 1.4rem;
+  border: 0;
+  border-radius: 0;
+  background:
+    linear-gradient(var(--dugme-vurgu), var(--dugme-vurgu)) top left / var(--kose-boyu) 1.5px,
+    linear-gradient(var(--dugme-vurgu), var(--dugme-vurgu)) top left / 1.5px var(--kose-boyu),
+    linear-gradient(var(--dugme-vurgu), var(--dugme-vurgu)) top right / var(--kose-boyu) 1.5px,
+    linear-gradient(var(--dugme-vurgu), var(--dugme-vurgu)) top right / 1.5px var(--kose-boyu),
+    linear-gradient(var(--dugme-vurgu), var(--dugme-vurgu)) bottom left / var(--kose-boyu) 1.5px,
+    linear-gradient(var(--dugme-vurgu), var(--dugme-vurgu)) bottom left / 1.5px var(--kose-boyu),
+    linear-gradient(var(--dugme-vurgu), var(--dugme-vurgu)) bottom right / var(--kose-boyu) 1.5px,
+    linear-gradient(var(--dugme-vurgu), var(--dugme-vurgu)) bottom right / 1.5px var(--kose-boyu);
+  background-repeat: no-repeat;
+  background-color: var(--renk-yuzey);
+  color: var(--renk-metin);
+  font-family: var(--yazi-veri);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   text-decoration: none;
-  transition: transform var(--gecis-hizli), box-shadow var(--gecis), background-color var(--gecis-hizli), border-color var(--gecis-hizli), color var(--gecis-hizli);
+  transition: background-color 300ms ease 250ms, color var(--gecis-hizli), box-shadow var(--gecis);
 }
 
-.dugme:hover {
-  transform: translateY(-2px);
+/* Kenar çizme animasyonu için iki görünmez çerçeve yarısı */
+.dugme::before,
+.dugme::after {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 1px solid transparent;
+  pointer-events: none;
+}
+
+.dugme::before {
+  top: 0;
+  left: 0;
+}
+
+.dugme::after {
+  right: 0;
+  bottom: 0;
+}
+
+.dugme:hover::before,
+.dugme:focus-visible::before {
+  width: 100%;
+  height: 100%;
+  border-top-color: var(--dugme-vurgu);
+  border-right-color: var(--dugme-vurgu);
+  transition: width 200ms ease-out, height 200ms ease-out 200ms;
+}
+
+.dugme:hover::after,
+.dugme:focus-visible::after {
+  width: 100%;
+  height: 100%;
+  border-bottom-color: var(--dugme-vurgu);
+  border-left-color: var(--dugme-vurgu);
+  transition: border-color 0s 400ms, width 200ms ease-out 400ms, height 200ms ease-out 600ms;
 }
 
 .dugme:active {
-  transform: translateY(0);
+  transform: translateY(1px);
 }
 
 .dugme--birincil {
-  background: var(--renk-camgobegi);
-  color: var(--renk-dugme-metni);
+  --dugme-vurgu: var(--renk-camgobegi);
+  background-color: color-mix(in srgb, var(--renk-camgobegi) 8%, transparent);
+  color: var(--renk-camgobegi);
 }
 
 .dugme--birincil:hover,
 .dugme--birincil:focus-visible {
-  color: var(--renk-dugme-metni);
+  background-color: color-mix(in srgb, var(--renk-camgobegi) 18%, transparent);
+  color: var(--renk-camgobegi);
   box-shadow: var(--golge-parlama);
-}
-
-.dugme--ikincil {
-  border-color: var(--renk-kenar);
-  background: var(--renk-yuzey);
-  color: var(--renk-metin);
 }
 
 .dugme--ikincil:hover,
 .dugme--ikincil:focus-visible {
-  border-color: var(--renk-kenar-vurgulu);
-  color: var(--renk-camgobegi);
+  --dugme-vurgu: var(--renk-mor);
+  background-color: color-mix(in srgb, var(--renk-mor) 14%, transparent);
+  color: var(--renk-metin);
+}
+
+/* Düğmenin sonundaki ok, üzerine gelince ilerler */
+.dugme__ok {
+  transition: transform var(--gecis-hizli);
+}
+
+.dugme:hover .dugme__ok,
+.dugme:focus-visible .dugme__ok {
+  transform: translateX(4px);
 }
 
 /* HUD çerçeve: köşelerde ince camgöbeği köşebentler */
