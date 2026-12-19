@@ -55,6 +55,36 @@
       }
     });
 
+    /* Klavye sırası: HTML'de bağlantılar düğmeden ÖNCE gelir (masaüstü
+       için doğru sıra). Telefonda menü açıkken Tab, düğmeden ilk
+       bağlantıya; ilk bağlantıda Shift+Tab düğmeye geri gider. */
+    const menuBaglantilari = () => [...menu.querySelectorAll("a")];
+
+    menuDugmesi.addEventListener("keydown", (olay) => {
+      if (olay.key === "Tab" && !olay.shiftKey && menuAcikMi()) {
+        olay.preventDefault();
+        menuBaglantilari()[0].focus();
+      }
+    });
+
+    menu.addEventListener("keydown", (olay) => {
+      if (olay.key === "Tab" && olay.shiftKey && menuAcikMi()
+          && olay.target === menuBaglantilari()[0]) {
+        olay.preventDefault();
+        menuDugmesi.focus();
+      }
+    });
+
+    // Odak hem menüden hem düğmeden çıkarsa (ör. son bağlantıdan Tab) kapat
+    function odakDisaridaysaKapat(olay) {
+      const yeniOdak = olay.relatedTarget;
+      if (menuAcikMi() && yeniOdak && !menu.contains(yeniOdak) && yeniOdak !== menuDugmesi) {
+        menuyuAyarla(false);
+      }
+    }
+    menu.addEventListener("focusout", odakDisaridaysaKapat);
+    menuDugmesi.addEventListener("focusout", odakDisaridaysaKapat);
+
     // Menünün dışına tıklayınca kapat
     document.addEventListener("click", (olay) => {
       const iceride = menu.contains(olay.target) || menuDugmesi.contains(olay.target);
