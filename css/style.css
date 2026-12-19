@@ -1139,6 +1139,7 @@ p {
 }
 
 .hud-panel__deger {
+  position: relative;               /* çözülen katman bunun üstüne oturur */
   margin: 0.15rem 0 0;
   font-family: var(--yazi-baslik);
   font-size: 1.3rem;
@@ -1156,6 +1157,25 @@ p {
   font-weight: 400;
   line-height: 1.35;
   color: var(--renk-metin-soluk);
+}
+
+/* Çözülerek yazılma (veri.js): gerçek değer yerini korur ama
+   saydamdır; karışık karakterler tam üstünde, camgöbeği renkte */
+.hud-panel__ana {
+  display: block;
+}
+
+.hud-panel__ana--cozuluyor {
+  color: transparent;
+}
+
+.hud-panel__cozulen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  color: var(--renk-camgobegi);
+  pointer-events: none;
 }
 
 /* Yüklenirken "…" yanıp söner; hata olursa değerler sönük kalır */

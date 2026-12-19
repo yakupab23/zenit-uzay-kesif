@@ -16,6 +16,7 @@
      Uzay.goreceZaman(tarihMetni)     → "3 saat önce" (bir haftadan eskiyse tam tarih)
      Uzay.guvenliAdres(adres)         → yalnızca https: adresleri kabul eder
      Uzay.hudPaneliDoldur(panel, ogeler, durum) → sayfa başı HUD veri paneli
+                                         (değerler ekrana girince çözülerek yazılır)
      Uzay.hudPaneliBekliyor / hudPaneliHata(panel, etiketler) → "…" / "—"
      Uzay.belirmeyiIzle(oge)          → kaydırınca belirme (ortak.js doldurur)
    ========================================================= */
@@ -283,22 +284,120 @@
    *   durum:  "yukleniyor" | "hazir" | "hata"
    * Değerler hesaplanmış sayı/metindir; hepsi textContent ile yazılır.
    */
+  /* "Çözülerek yazılma": değer önce rastgele karakterlerden oluşur,
+     soldan sağa doğru gerçek harflere döner (~0,65 sn).
+     Erişilebilirlik: gerçek değer (.hud-panel__ana) hep sayfadadır;
+     animasyon boyunca yalnızca rengi saydamdır (yeri korunur, ekran
+     okuyucu onu okur). Karışık karakterler üstteki aria-hidden
+     katmanda (.hud-panel__cozulen) akar ve sonunda silinir. */
+  const COZULME_SURESI = 650;          // ms
+  const KARE_ARALIGI = 45;             // karakterler en çok bu sıklıkta değişir
+  const KARAKTER_HAVUZU = {
+    rakam: "0123456789",
+    buyuk: "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ",
+    kucuk: "abcçdefgğhıijklmnoöprsştuüvyz"
+  };
+
+  function rastgeleKarakter(ornek) {
+    let havuz = null;
+    if (/[0-9]/.test(ornek)) {
+      havuz = KARAKTER_HAVUZU.rakam;
+    } else if (ornek !== ornek.toLocaleLowerCase("tr-TR")) {
+      havuz = KARAKTER_HAVUZU.buyuk;
+    } else if (ornek !== ornek.toLocaleUpperCase("tr-TR")) {
+      havuz = KARAKTER_HAVUZU.kucuk;
+    }
+    // Boşluk, nokta, tire gibi işaretler olduğu gibi kalır
+    return havuz ? havuz[Math.floor(Math.random() * havuz.length)] : ornek;
+  }
+
+  function cozerekYaz(anaOge) {
+    const metin = anaOge.textContent;
+    const karakterler = [...metin];
+    const katman = ogeOlustur("span", "hud-panel__cozulen");
+    katman.setAttribute("aria-hidden", "true");
+    anaOge.classList.add("hud-panel__ana--cozuluyor");
+    anaOge.after(katman);
+
+    let baslangic = null;
+    let sonCizim = -Infinity;
+
+    function kare(zaman) {
+      if (baslangic === null) {
+        baslangic = zaman;
+      }
+      const ilerleme = Math.min((zaman - baslangic) / COZULME_SURESI, 1);
+      if (ilerleme >= 1 || !katman.isConnected) {
+        katman.remove();
+        anaOge.classList.remove("hud-panel__ana--cozuluyor");
+        return;
+      }
+      if (zaman - sonCizim >= KARE_ARALIGI) {
+        sonCizim = zaman;
+        const cozulen = Math.floor(ilerleme * karakterler.length);
+        katman.textContent = karakterler
+          .map((harf, sira) => (sira < cozulen ? harf : rastgeleKarakter(harf)))
+          .join("");
+      }
+      window.requestAnimationFrame(kare);
+    }
+    window.requestAnimationFrame(kare);
+  }
+
+  /* Panel ekrana girince (bir kez) çözülsün; ekran dışındayken
+     boşa animasyon oynamasın */
+  const cozulecekPaneller = new WeakMap();   // panel → bekleyen ana öğeler
+  const panelGozlemcisi = "IntersectionObserver" in window
+    ? new IntersectionObserver((girdiler) => {
+      girdiler.forEach((girdi) => {
+        if (girdi.isIntersecting) {
+          panelGozlemcisi.unobserve(girdi.target);
+          (cozulecekPaneller.get(girdi.target) || []).forEach((oge) => oge.isConnected && cozerekYaz(oge));
+          cozulecekPaneller.delete(girdi.target);
+        }
+      });
+    })
+    : null;
+
+  function degerleriCoz(panel, ogeler) {
+    if (ogeler.length === 0 || !panelGozlemcisi ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    cozulecekPaneller.set(panel, ogeler);
+    panelGozlemcisi.unobserve(panel);
+    panelGozlemcisi.observe(panel);   // görünürse hemen, değilse girince
+  }
+
   function hudPaneliDoldur(panel, ogeler, durum = "hazir") {
     const liste = panel && panel.querySelector(".hud-panel__liste");
     if (!liste) {
       return;
     }
+    // Önceki değerler: yeniden doldurulunca yalnız değişenler çözülsün
+    const oncekiler = new Map([...liste.querySelectorAll(".hud-panel__oge")].map((grup) => [
+      grup.querySelector(".hud-panel__etiket").textContent,
+      grup.querySelector(".hud-panel__ana").textContent
+    ]));
+    const cozulecekler = [];
+
     liste.replaceChildren(...ogeler.map(({ etiket, deger, ek }) => {
       const grup = ogeOlustur("div", "hud-panel__oge");
-      const degerOgesi = ogeOlustur("dd", "hud-panel__deger", deger);
+      const degerOgesi = ogeOlustur("dd", "hud-panel__deger");
+      const ana = ogeOlustur("span", "hud-panel__ana", deger);
+      degerOgesi.appendChild(ana);
       if (ek) {
         degerOgesi.appendChild(ogeOlustur("span", "hud-panel__ek", ek));
       }
       grup.append(ogeOlustur("dt", "hud-panel__etiket", etiket), degerOgesi);
+      if (durum === "hazir" && oncekiler.get(etiket) !== deger) {
+        cozulecekler.push(ana);
+      }
       return grup;
     }));
     panel.dataset.durum = durum;
     panel.setAttribute("aria-busy", String(durum === "yukleniyor"));
+    degerleriCoz(panel, cozulecekler);
   }
 
   /** Yüklenirken etiketler görünsün, değerler "…" olsun */
