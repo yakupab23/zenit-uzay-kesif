@@ -68,9 +68,47 @@
 
       <section class="bolum belir" aria-labelledby="zaman-baslik">
         <h2 id="zaman-baslik" class="gorsel-gizli">Zaman çizelgesi</h2>
-        <div class="arac-cubugu" id="gorev-arac-cubugu"></div>
+        <form class="arac-cubugu arac-cubugu--gorev" id="gorev-arac-cubugu" aria-label="Görevleri filtrele">
+          <div class="arac-cubugu__alan arac-cubugu__alan--siralama">
+            <label class="alan-etiketi" for="gorev-ajans">Ajans</label>
+            <!-- Seçenekler data.json'daki ajanslardan oluşturulur (JS) -->
+            <select class="secim-kutusu" id="gorev-ajans" name="ajans" disabled>
+              <option value="">Tüm ajanslar</option>
+            </select>
+          </div>
+
+          <fieldset class="arac-cubugu__alan arac-cubugu__alan--filtre">
+            <legend class="alan-etiketi">Onlu yıl</legend>
+            <!-- "Tümü" sabit; onlu yıl düğmeleri verideki yıllardan oluşturulur (JS) -->
+            <div class="filtre-grubu" id="gorev-filtreleri">
+              <button class="filtre filtre--etkin" type="button" data-onluk="" aria-pressed="true" disabled>Tümü <span class="filtre__sayi" id="gorev-tumu-sayi"></span></button>
+            </div>
+          </fieldset>
+        </form>
+
         <p class="sonuc-sayisi" id="gorev-sonuc-sayisi" aria-live="polite"></p>
-        <ol class="zaman-cizelgesi" id="gorev-listesi"></ol>
+
+        <!-- Zaman çizelgesi: dikey çizgi kaydırdıkça dolar, roket ucunda ilerler -->
+        <div class="zaman-cizelgesi" id="zaman-cizelgesi">
+          <div class="zaman-cizelgesi__hat" aria-hidden="true">
+            <div class="zaman-cizelgesi__dolgu" id="cizelge-dolgu"></div>
+            <div class="zaman-cizelgesi__roket" id="cizelge-roket">
+              <svg viewBox="0 0 24 24" width="22" height="22" focusable="false">
+                <path d="M12 2.5c3 2.4 4.5 5.6 4.5 9.4v4.6h-9v-4.6c0-3.8 1.5-7 4.5-9.4Z" fill="currentColor"/>
+                <circle cx="12" cy="10" r="1.7" fill="#05071a"/>
+                <path d="M7.5 13 5 16.5v2.5l2.5-1.5M16.5 13l2.5 3.5v2.5l-2.5-1.5" fill="currentColor"/>
+                <path class="zaman-cizelgesi__alev" d="M10 17.5h4l-2 4.5-2-4.5Z"/>
+              </svg>
+            </div>
+          </div>
+          <ol class="zaman-cizelgesi__liste" id="gorev-listesi" aria-label="Görevler, eskiden yeniye"></ol>
+        </div>
+
+        <div class="bos-sonuc hud-cerceve" id="gorev-bos" hidden>
+          <p class="bos-sonuc__baslik" id="gorev-bos-baslik"></p>
+          <p class="bos-sonuc__ipucu">Başka bir onlu yıl ya da ajans seçmeyi deneyin.</p>
+          <button class="dugme dugme--ikincil" type="button" id="gorev-temizle">Filtreleri temizle</button>
+        </div>
       </section>
   </main>
 
