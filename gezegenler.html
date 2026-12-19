@@ -22,6 +22,15 @@
 <body>
   <a class="atla-baglantisi" href="#ana-icerik">İçeriğe atla</a>
 
+  <!-- Süs: katmanlı uzay arka planı. Üç yıldız katmanı kendi hızında
+       süzülür; kaydırınca uzak katman yavaş, yakın katman hızlı kayar
+       (parallax, ortak.js). -->
+  <div class="uzay-arka" aria-hidden="true">
+    <div class="yildiz-katmani yildiz-katmani--uzak"></div>
+    <div class="yildiz-katmani yildiz-katmani--orta"></div>
+    <div class="yildiz-katmani yildiz-katmani--yakin"></div>
+  </div>
+
   <header class="site-ust">
     <div class="site-ust__ic">
       <a class="logo" href="index.html" title="Zenit ana sayfa">

@@ -4,6 +4,7 @@
      2. Karanlık/aydınlık tema (tercih localStorage'da)
      3. Kaydırınca beliren bölümler (IntersectionObserver)
      4. Yatay kayan filtre şeritleri (telefonda kenar solması, klavye)
+     5. Katmanlı yıldız parallax'ı (kaydırınca katmanlar farklı hızda)
    Her parça ayrı başlatılır; biri hata verse bile diğerleri
    çalışmaya devam eder.
    ========================================================= */
@@ -248,9 +249,59 @@
 
 
   /* ---------------------------------------------------------
+     5. KATMANLI YILDIZ PARALLAX'I
+     Kaydırma olayı "passive" dinlenir (tarayıcı kaydırmayı
+     beklemeden yapar); hesap requestAnimationFrame içinde, kare
+     başına en fazla bir kez. Her katman yalnızca kendi "translate"
+     özelliğini değiştirir: sayfanın geri kalanının stili yeniden
+     hesaplanmaz. Hız ve desen boyu CSS'ten okunur (tek kaynak).
+     --------------------------------------------------------- */
+  function yildizParallaxiniKur() {
+    if (hareketAzaltSorgusu.matches) {
+      return;
+    }
+
+    const katmanlar = [...document.querySelectorAll(".yildiz-katmani")].map((katman) => {
+      const stil = window.getComputedStyle(katman);
+      return {
+        katman,
+        hiz: parseFloat(stil.getPropertyValue("--parallax-hizi")) || 0,
+        karo: parseFloat(stil.getPropertyValue("--karo")) || 1
+      };
+    }).filter(({ hiz }) => hiz > 0);
+
+    if (katmanlar.length === 0) {
+      return;
+    }
+
+    let bekleyenKare = false;
+
+    function konumlariGuncelle() {
+      bekleyenKare = false;
+      const kayma = window.scrollY;
+      katmanlar.forEach(({ katman, hiz, karo }) => {
+        // Desen her "karo" pikselde tekrarlar: modu almak görüntüyü
+        // değiştirmez ama katmanın ekrandan kaymasını önler
+        const ofset = -((kayma * hiz) % karo);
+        katman.style.translate = `0 ${ofset.toFixed(1)}px`;
+      });
+    }
+
+    window.addEventListener("scroll", () => {
+      if (!bekleyenKare) {
+        bekleyenKare = true;
+        window.requestAnimationFrame(konumlariGuncelle);
+      }
+    }, { passive: true });
+
+    konumlariGuncelle();   // sayfa ortadan açılırsa (geri dönüş, #bağlantı)
+  }
+
+
+  /* ---------------------------------------------------------
      BAŞLAT: her parça kendi try/catch'i içinde
      --------------------------------------------------------- */
-  [menuyuKur, temayiKur, belirmeyiKur, filtreSeritleriniKur].forEach((kurulum) => {
+  [menuyuKur, temayiKur, belirmeyiKur, filtreSeritleriniKur, yildizParallaxiniKur].forEach((kurulum) => {
     try {
       kurulum();
     } catch (hata) {

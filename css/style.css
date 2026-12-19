@@ -302,49 +302,90 @@ p {
 
 
 /* ---------------------------------------------------------
-   4. YILDIZ ARKA PLANI (yalnızca CSS)
-   body::before → küçük, yoğun yıldızlar (yavaş kayar)
-   body::after  → daha büyük, seyrek, göz kırpan yıldızlar
-   Her katman yüksekliğinin iki katı; yarısı kadar kayıp
-   başa döndüğü için dikiş yeri görünmez.
+   4. YILDIZ ARKA PLANI (CSS ile çizilir, JS yalnızca kaydırır)
+   .uzay-arka ekrana sabit, içeriğin arkasında bir kutu. İçinde üç
+   yıldız katmanı (uzak → yakın: küçük/yoğun → büyük/seyrek).
+   - Süzülme: her katman kendi hızında yukarı kayar (transform).
+     Kayma mesafesi (--dongu) desenin tekrar boyunun (--karo) tam
+     katı olduğu için döngü başa sararken dikiş görünmez.
+   - Parallax: ortak.js kaydırma miktarını katmanın hızıyla
+     (--parallax-hizi) çarpıp "translate" özelliğine yazar; uzak
+     katman yavaş, yakın katman hızlı kayar. Değer --karo'ya göre
+     modlandığından katman hiçbir zaman ekrandan kaçmaz.
+   - Katman boyu = ekran + en büyük kayma (süzülme + parallax).
    --------------------------------------------------------- */
-body::before,
-body::after {
-  content: "";
+.uzay-arka {
   position: fixed;
-  inset: 0 0 -100% 0;         /* ekranın iki katı yükseklik */
+  inset: 0;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
-  background-repeat: repeat;
+  contain: strict;            /* içindeki değişim sayfayı yeniden düzenlemesin */
 }
 
-body::before {
+.yildiz-katmani {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% + var(--dongu) + var(--karo));
+  background-repeat: repeat;
+  background-size: var(--karo-genislik) var(--karo);
+  will-change: transform;
+  animation: yildiz-kaymasi var(--sure) linear infinite;
+}
+
+/* Uzak: en küçük ve yoğun yıldızlar, en yavaş */
+.yildiz-katmani--uzak {
+  --karo-genislik: 240px;
+  --karo: 260px;
+  --dongu: 520px;
+  --sure: 180s;
+  --parallax-hizi: 0.03;
   background-image:
-    radial-gradient(1px 1px at 20px 30px, var(--renk-yildiz), transparent),
+    radial-gradient(1px 1px at 20px 30px, var(--renk-yildiz-soluk), transparent),
     radial-gradient(1px 1px at 140px 80px, var(--renk-yildiz-soluk), transparent),
     radial-gradient(1px 1px at 90px 160px, var(--renk-yildiz), transparent),
     radial-gradient(1px 1px at 200px 210px, var(--renk-yildiz-soluk), transparent),
     radial-gradient(1px 1px at 60px 240px, var(--renk-yildiz-soluk), transparent);
-  background-size: 240px 260px;
-  animation: yildiz-kaymasi 180s linear infinite;
 }
 
-body::after {
+/* Orta */
+.yildiz-katmani--orta {
+  --karo-genislik: 360px;
+  --karo: 380px;
+  --dongu: 760px;
+  --sure: 180s;
+  --parallax-hizi: 0.07;
+  background-image:
+    radial-gradient(1px 1px at 70px 50px, var(--renk-yildiz), transparent),
+    radial-gradient(1.5px 1.5px at 250px 140px, var(--renk-yildiz-soluk), transparent),
+    radial-gradient(1px 1px at 150px 300px, var(--renk-yildiz), transparent),
+    radial-gradient(1.5px 1.5px at 320px 350px, var(--renk-yildiz-soluk), transparent);
+  opacity: 0.85;
+}
+
+/* Yakın: büyük, seyrek, renkli ve göz kırpan yıldızlar; en hızlı */
+.yildiz-katmani--yakin {
+  --karo-genislik: 480px;
+  --karo: 440px;
+  --dongu: 880px;
+  --sure: 150s;
+  --parallax-hizi: 0.13;
   background-image:
     radial-gradient(1.5px 1.5px at 50px 120px, var(--renk-yildiz), transparent),
     radial-gradient(2px 2px at 310px 40px, var(--renk-camgobegi), transparent),
     radial-gradient(1.5px 1.5px at 420px 300px, var(--renk-yildiz), transparent),
     radial-gradient(2px 2px at 180px 380px, var(--renk-mor), transparent);
-  background-size: 480px 440px;
   opacity: 0.8;
   animation:
-    yildiz-kaymasi 260s linear infinite,
+    yildiz-kaymasi var(--sure) linear infinite,
     goz-kirpma 6s ease-in-out infinite alternate;
 }
 
 @keyframes yildiz-kaymasi {
-  from { transform: translateY(0); }
-  to   { transform: translateY(-50%); }
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(0, calc(-1 * var(--dongu)), 0); }
 }
 
 @keyframes goz-kirpma {
