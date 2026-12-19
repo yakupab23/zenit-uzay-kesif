@@ -218,11 +218,13 @@ a:hover {
 /* ---------------------------------------------------------
    3. TİPOGRAFİ
    --------------------------------------------------------- */
+/* Satır aralığı Türkçe büyük harflerin aksanlarına (İ'nin noktası,
+   Ş/Ç'nin çengeli, Ö/Ü'nün noktaları) yer kalacak kadar açık tutulur. */
 h1,
 h2,
 h3 {
   font-family: var(--yazi-baslik);
-  line-height: 1.05;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
@@ -230,6 +232,7 @@ h3 {
 h1 {
   font-size: var(--boyut-h1);
   font-weight: 800;
+  line-height: 1.15;
   text-transform: uppercase;
   overflow-wrap: break-word;   /* yine de taşarsa kelimeyi böl */
 }
