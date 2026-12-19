@@ -263,18 +263,34 @@
       return;
     }
 
-    const katmanlar = [...document.querySelectorAll(".yildiz-katmani")].map((katman) => {
-      const stil = window.getComputedStyle(katman);
-      return {
-        katman,
-        hiz: parseFloat(stil.getPropertyValue("--parallax-hizi")) || 0,
-        karo: parseFloat(stil.getPropertyValue("--karo")) || 1
-      };
-    }).filter(({ hiz }) => hiz > 0);
+    // Aydınlık temada desenler farklı boyda olabilir: değerler her
+    // tema değişiminde yeniden okunur (her karede değil)
+    function katmanlariOku() {
+      return [...document.querySelectorAll(".yildiz-katmani")].map((katman) => {
+        const stil = window.getComputedStyle(katman);
+        return {
+          katman,
+          hiz: parseFloat(stil.getPropertyValue("--parallax-hizi")) || 0,
+          karo: parseFloat(stil.getPropertyValue("--karo")) || 1
+        };
+      }).filter(({ hiz }) => hiz > 0);
+    }
+
+    let katmanlar = katmanlariOku();
 
     if (katmanlar.length === 0) {
       return;
     }
+
+    const kok = document.documentElement;
+    let aydinlik = kok.classList.contains(AYDINLIK_SINIFI);
+    new MutationObserver(() => {
+      if (kok.classList.contains(AYDINLIK_SINIFI) !== aydinlik) {
+        aydinlik = !aydinlik;
+        katmanlar = katmanlariOku();
+        konumlariGuncelle();
+      }
+    }).observe(kok, { attributes: true, attributeFilter: ["class"] });
 
     let bekleyenKare = false;
 

@@ -4747,6 +4747,53 @@ html:has(.gezegen-detay[open]) {
 }
 
 
+/* ===== Kâğıt ve atlas arka planı =====
+   Yıldız katmanlarının yapısı (parallax + süzülme) aynen kalır;
+   yalnızca çizdikleri desen değişir. Desenlerin yüksekliği koyu
+   temadakiyle aynı (--karo değişmez): ortak.js bu değeri bir kez
+   okur ve tema değişse de doğru çalışır.
+   - Kâğıt: sabit .uzay-arka'nın zemininde; ince lif dokusu ve
+     geniş lekelenme (SVG feTurbulence, ayrı dosya yok), kenarlarda
+     eskime gölgesi, üstünde koordinat ızgarası. Kaydırınca
+     yeniden çizilmez.
+   - Uzak katman: küçük mürekkep noktaları (değişkenlerle gelir).
+   - Orta katman: kesik çizgili takımyıldızlar ve adları.
+   - Yakın katman: seyrek parlak yıldız işaretleri, birinde bakır halka. */
+.tema-aydinlik .uzay-arka {
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(120, 88, 40, 0.13) 100%),
+    linear-gradient(rgba(20, 33, 61, 0.085) 1px, transparent 1px) 0 0 / 100% 160px,
+    linear-gradient(90deg, rgba(20, 33, 61, 0.085) 1px, transparent 1px) 0 0 / 160px 100%,
+    linear-gradient(rgba(20, 33, 61, 0.04) 1px, transparent 1px) 0 0 / 100% 32px,
+    linear-gradient(90deg, rgba(20, 33, 61, 0.04) 1px, transparent 1px) 0 0 / 32px 100%,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='l'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42 0 0 0 0 .32 0 0 0 0 .16 .16 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23l)'/></svg>") 0 0 / 180px 180px,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .2 .14 0 0 0 0'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>") 0 0 / 520px 520px;
+}
+
+/* Orta katman: karo 760px (koyu temada 380). Süzülme mesafesi
+   (760px) yine tam bir karo olduğundan döngü dikişsiz kalır;
+   ortak.js tema değişince --karo'yu yeniden okur. Büyük karo
+   aynı takımyıldızın sık tekrar etmesini önler. */
+.tema-aydinlik .yildiz-katmani--orta {
+  --karo-genislik: 1140px;
+  --karo: 760px;
+  opacity: 1;
+}
+
+.tema-aydinlik .yildiz-katmani--orta .yildiz-deseni {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1140' height='760'><g fill='none' stroke='%2314213d' stroke-opacity='.2' stroke-dasharray='4 4'><path d='M60 70 130 92 190 80 242 122 252 192 332 202 322 132 242 122'/><path d='M965 90 958 150 960 200 972 300M885 215 960 200 1045 188'/><path d='M480 300 540 342 462 356Z'/><path d='M180 500 230 556 280 520 330 560 380 488'/><path d='M730 470 785 440 840 480M730 470 760 560M840 480 800 572M760 560 780 566 800 572M760 560 720 670M800 572 850 680'/></g><g fill='%2314213d' fill-opacity='.45'><circle cx='60' cy='70' r='1.8'/><circle cx='130' cy='92' r='2.4'/><circle cx='190' cy='80' r='2'/><circle cx='242' cy='122' r='2.6'/><circle cx='252' cy='192' r='2'/><circle cx='332' cy='202' r='2.8'/><circle cx='322' cy='132' r='1.8'/><circle cx='965' cy='90' r='2.8'/><circle cx='958' cy='150' r='1.8'/><circle cx='960' cy='200' r='2.6'/><circle cx='972' cy='300' r='2'/><circle cx='885' cy='215' r='2'/><circle cx='1045' cy='188' r='2.2'/><circle cx='480' cy='300' r='2'/><circle cx='540' cy='342' r='2.4'/><circle cx='462' cy='356' r='1.6'/><circle cx='180' cy='500' r='2.2'/><circle cx='230' cy='556' r='2.6'/><circle cx='280' cy='520' r='2'/><circle cx='330' cy='560' r='2.4'/><circle cx='380' cy='488' r='1.8'/><circle cx='785' cy='440' r='1.6'/><circle cx='730' cy='470' r='2.8'/><circle cx='840' cy='480' r='2.4'/><circle cx='760' cy='560' r='2'/><circle cx='780' cy='566' r='2'/><circle cx='800' cy='572' r='2'/><circle cx='720' cy='670' r='2.6'/><circle cx='850' cy='680' r='2.2'/><circle cx='1080' cy='600' r='1.4'/><circle cx='600' cy='700' r='1.6'/><circle cx='420' cy='150' r='1.4'/><circle cx='1100' cy='420' r='1.6'/><circle cx='60' cy='700' r='1.4'/></g><g fill='%2314213d' fill-opacity='.34' font-family='Georgia,serif' font-style='italic' font-size='11' letter-spacing='1'><text x='150' y='232'>B%C3%BCy%C3%BCkay%C4%B1</text><text x='985' y='262'>Ku%C4%9Fu</text><text x='500' y='384'>%C3%9C%C3%A7gen</text><text x='236' y='598'>Krali%C3%A7e</text><text x='868' y='612'>Avc%C4%B1</text></g></svg>");
+}
+
+.tema-aydinlik .yildiz-katmani--yakin {
+  --karo-genislik: 960px;
+}
+
+.tema-aydinlik .yildiz-katmani--yakin .yildiz-deseni {
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='960' height='440'><g fill='%2314213d' fill-opacity='.6'><path d='M140 80 143 89 152 92 143 95 140 104 137 95 128 92 137 89Z'/><path d='M820 154 822 160 828 162 822 164 820 170 818 164 812 162 818 160Z'/><circle cx='610' cy='300' r='2.6'/><circle cx='380' cy='60' r='1.6'/></g><g fill='none' stroke='%239c4219' stroke-opacity='.55'><circle cx='610' cy='300' r='10'/><path d='M610 284v-6M610 316v6M594 300h-6M626 300h6'/></g></svg>");
+  opacity: 1;
+}
+
+
 /* ---------------------------------------------------------
    Görünmeyen animasyonlar durur (ortak.js, bölüm 7)
    .animasyon-durdu → öğe ekran dışında; .sayfa-gizli → sekme arka
