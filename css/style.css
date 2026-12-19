@@ -2858,6 +2858,473 @@ html:has(.gezegen-detay[open]) {
 }
 
 
+/* ===== Ana sayfa: bölüm başlığı satırı =====
+   Solda etiket + başlık + açıklama, sağda (varsa) düğmeler */
+.bolum__ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--bosluk-3);
+  margin-bottom: var(--bosluk-4);
+}
+
+.bolum__baslik-alani .ust-etiket {
+  margin-bottom: var(--bosluk-2);
+}
+
+.bolum__aciklama {
+  margin-top: var(--bosluk-2);
+  color: var(--renk-metin-soluk);
+}
+
+
+/* ===== Ana sayfa: öne çıkan gezegenler şeridi =====
+   Yatay kayan "film şeridi" (scroll-snap). Telefonda şerit ekranın
+   kenarına kadar uzar; kartlar parmakla kaydırılır. */
+.serit-dugmeleri {
+  display: flex;
+  gap: var(--bosluk-2);
+}
+
+.serit-dugmesi {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--renk-kenar);
+  background: var(--renk-yuzey);
+  color: var(--renk-metin);
+  transition: border-color var(--gecis-hizli), color var(--gecis-hizli), opacity var(--gecis-hizli);
+}
+
+.serit-dugmesi:hover:not(:disabled),
+.serit-dugmesi:focus-visible {
+  border-color: var(--renk-camgobegi);
+  color: var(--renk-camgobegi);
+}
+
+.serit-dugmesi:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.kart-seridi {
+  --serit-kart: min(78vw, 17rem);
+  display: flex;
+  gap: var(--bosluk-4);
+  margin-inline: calc(-1 * var(--kenar-boslugu));
+  padding: var(--bosluk-2) var(--kenar-boslugu) var(--bosluk-4);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--kenar-boslugu);
+  scrollbar-width: thin;
+  scrollbar-color: var(--renk-kenar-vurgulu) transparent;
+}
+
+.kart-seridi:focus-visible {
+  outline-offset: -2px;
+}
+
+.kart-seridi > .serit-kart,
+.kart-seridi > .iskelet {
+  flex: 0 0 var(--serit-kart);
+  scroll-snap-align: start;
+}
+
+.kart-seridi > .hata-kutusu {
+  flex: 1 1 auto;
+}
+
+.serit-kart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--renk-kenar);
+  border-radius: var(--kose);
+  background: var(--renk-yuzey);
+  -webkit-backdrop-filter: blur(var(--cam-bulaniklik));
+  backdrop-filter: blur(var(--cam-bulaniklik));
+  transition: transform var(--gecis), border-color var(--gecis), box-shadow var(--gecis);
+}
+
+.serit-kart:hover,
+.serit-kart:focus-within {
+  border-color: var(--renk-kenar-vurgulu);
+  box-shadow: var(--golge-parlama);
+  transform: translateY(-4px);
+}
+
+/* Görsel alanı: gezegen kartlarındaki koyu "teleskop penceresi" */
+.serit-kart__gorsel-alani {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(60, 240, 255, 0.10), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 100% 2rem,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 2rem 100%,
+    #05071a;
+}
+
+.serit-kart__gorsel {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: 80%;
+  margin: auto;
+  mix-blend-mode: screen;
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.serit-kart:hover .serit-kart__gorsel {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+.serit-kart__sira {
+  position: absolute;
+  top: var(--bosluk-3);
+  left: var(--bosluk-3);
+  font-family: var(--yazi-veri);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: rgba(238, 242, 255, 0.7);
+}
+
+.serit-kart__sira::before {
+  content: "#";
+  color: #3cf0ff;
+}
+
+/* Favori rozeti: görsel alanı her temada koyu olduğu için sabit renk */
+.serit-kart__favori {
+  position: absolute;
+  top: var(--bosluk-2);
+  right: var(--bosluk-2);
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #f472b6;
+  background: rgba(5, 7, 26, 0.7);
+  font-family: var(--yazi-veri);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f472b6;
+}
+
+.serit-kart__favori::before {
+  content: "★ ";
+}
+
+.serit-kart__govde {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-4);
+}
+
+.serit-kart__ad {
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem);
+}
+
+/* Bağlantı tüm kartı kaplar */
+.serit-kart__baglanti,
+.akis-satiri__baglanti,
+.donum-noktasi__baglanti {
+  color: var(--renk-metin);
+  text-decoration: none;
+}
+
+.serit-kart__baglanti::after,
+.akis-satiri__baglanti::after,
+.donum-noktasi__baglanti::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--kose);
+}
+
+.serit-kart__baglanti:focus-visible,
+.akis-satiri__baglanti:focus-visible,
+.donum-noktasi__baglanti:focus-visible {
+  outline: none;
+}
+
+.serit-kart__baglanti:focus-visible::after,
+.akis-satiri__baglanti:focus-visible::after,
+.donum-noktasi__baglanti:focus-visible::after {
+  outline: 2px solid var(--renk-camgobegi);
+  outline-offset: -2px;
+}
+
+.serit-kart:hover .serit-kart__baglanti,
+.akis-satiri:hover .akis-satiri__baglanti,
+.donum-noktasi:hover .donum-noktasi__baglanti {
+  color: var(--renk-camgobegi);
+}
+
+.serit-kart__veri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  font-family: var(--yazi-veri);
+  font-size: 0.8rem;
+  color: var(--renk-metin-soluk);
+}
+
+.serit-kart__veri span + span::before {
+  content: "· ";
+  color: var(--renk-camgobegi);
+}
+
+.serit-kart__git,
+.donum-noktasi__git {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: var(--bosluk-3);
+  border-top: 1px dashed var(--renk-kenar);
+  font-family: var(--yazi-veri);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-camgobegi);
+}
+
+.serit-kart:hover .dugme__ok,
+.serit-kart:focus-within .dugme__ok,
+.donum-noktasi:hover .dugme__ok,
+.donum-noktasi:focus-within .dugme__ok {
+  transform: translateX(4px);
+}
+
+
+/* ===== Ana sayfa: son haberler akışı =====
+   Kart ızgarası yerine numaralı akış listesi: numara, site · zaman,
+   başlık ve sağda küçük görsel. Masaüstünde iki sütun. */
+.haber-akisi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-top: 1px solid var(--renk-kenar);
+}
+
+.haber-akisi .iskelet {
+  margin-top: var(--bosluk-3);
+}
+
+.haber-akisi .iskelet__gorsel {
+  display: none;
+}
+
+.haber-akisi .hata-kutusu {
+  margin-top: var(--bosluk-4);
+}
+
+.akis-satiri {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 5.5rem;
+  align-items: start;
+  gap: var(--bosluk-3);
+  padding: var(--bosluk-4) var(--bosluk-2);
+  border-bottom: 1px solid var(--renk-kenar);
+  transition: background-color var(--gecis);
+}
+
+.akis-satiri:hover,
+.akis-satiri:focus-within {
+  background: var(--renk-yuzey);
+}
+
+.akis-satiri__no {
+  padding-top: 0.15rem;
+  font-family: var(--yazi-veri);
+  font-size: 0.8rem;
+  color: var(--renk-camgobegi);
+}
+
+.akis-satiri__ust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  font-family: var(--yazi-veri);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--renk-metin-soluk);
+}
+
+.akis-satiri__site {
+  color: var(--renk-camgobegi);
+}
+
+.akis-satiri__baslik {
+  margin-top: 0.35rem;
+  font-size: clamp(1.02rem, 0.95rem + 0.4vw, 1.25rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+}
+
+.akis-satiri__gorsel-alani {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--kose-kucuk);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 100% 1rem,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 1rem 100%,
+    #05071a;
+}
+
+.akis-satiri__gorsel {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.akis-satiri:hover .akis-satiri__gorsel {
+  transform: scale(1.08);
+}
+
+
+/* ===== Ana sayfa: dönüm noktaları =====
+   Telefon/tablet: solda dikey çizgi, kartlar alt alta; aralarında
+   "12 yıl sonra" yazısı. Masaüstü: üstte yatay çizgi, üç sütun. */
+.donum-seridi {
+  --donum-hat: 0.6rem;              /* çizginin soldan uzaklığı */
+  --donum-girinti: 2.4rem;
+  position: relative;
+  display: grid;
+  gap: var(--bosluk-6);
+  padding-left: var(--donum-girinti);
+}
+
+.donum-seridi::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--donum-hat);
+  width: 2px;
+  background: linear-gradient(var(--renk-camgobegi), var(--renk-mor), var(--renk-pembe));
+  opacity: 0.6;
+  transform: translateX(-50%);
+}
+
+/* Yüklenirken ya da hata varken çizgi gizli */
+.donum-seridi[aria-busy="true"]::before,
+.donum-seridi:has(.hata-kutusu)::before {
+  display: none;
+}
+
+.donum-seridi[aria-busy="true"],
+.donum-seridi:has(.hata-kutusu) {
+  padding-left: 0;
+}
+
+.donum-noktasi {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-2);
+  padding: var(--bosluk-4);
+  border: 1px solid var(--renk-kenar);
+  border-radius: var(--kose);
+  background: var(--renk-yuzey);
+  -webkit-backdrop-filter: blur(var(--cam-bulaniklik));
+  backdrop-filter: blur(var(--cam-bulaniklik));
+  transition: border-color var(--gecis), box-shadow var(--gecis), transform var(--gecis);
+}
+
+.donum-noktasi:hover,
+.donum-noktasi:focus-within {
+  border-color: var(--renk-kenar-vurgulu);
+  box-shadow: var(--golge-parlama);
+  transform: translateY(-4px);
+}
+
+/* Çizgi üzerindeki elmas, yılın hizasında */
+.donum-noktasi__nokta {
+  position: absolute;
+  top: calc(var(--bosluk-4) + 1.25rem);
+  left: calc(var(--donum-hat) - var(--donum-girinti));
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid var(--renk-camgobegi);
+  background: var(--renk-zemin);
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: background-color var(--gecis), box-shadow var(--gecis);
+}
+
+.donum-noktasi:hover .donum-noktasi__nokta,
+.donum-noktasi:focus-within .donum-noktasi__nokta {
+  background: var(--renk-camgobegi);
+  box-shadow: 0 0 12px var(--renk-camgobegi);
+}
+
+/* İki kart arasındaki boşlukta: "12 yıl sonra" */
+.donum-noktasi__ara {
+  position: absolute;
+  bottom: 100%;
+  left: calc(-1 * var(--donum-girinti) + var(--donum-hat) + 1rem);
+  display: flex;
+  align-items: center;
+  height: var(--bosluk-6);
+  font-family: var(--yazi-veri);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--renk-metin-soluk);
+}
+
+.donum-noktasi__ara::before {
+  content: "+";
+  margin-right: 0.35rem;
+  color: var(--renk-camgobegi);
+}
+
+.donum-noktasi__yil {
+  font-family: var(--yazi-baslik);
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--renk-kenar-vurgulu);
+  transition: color var(--gecis), -webkit-text-stroke-color var(--gecis);
+}
+
+.donum-noktasi:hover .donum-noktasi__yil,
+.donum-noktasi:focus-within .donum-noktasi__yil {
+  color: color-mix(in srgb, var(--renk-camgobegi) 18%, transparent);
+  -webkit-text-stroke-color: var(--renk-camgobegi);
+}
+
+.donum-noktasi__ad {
+  margin-top: var(--bosluk-2);
+  font-size: var(--boyut-h3);
+}
+
+.donum-noktasi__tarih {
+  font-family: var(--yazi-veri);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--renk-metin-soluk);
+}
+
+.donum-noktasi__ozet {
+  margin-bottom: var(--bosluk-2);
+  color: var(--renk-metin-soluk);
+}
+
+
 /* ---------------------------------------------------------
    8b. DURUMLAR: kaydırınca belirme, yükleniyor, hata kutusu
    --------------------------------------------------------- */
@@ -3129,6 +3596,20 @@ html:has(.gezegen-detay[open]) {
     top: 1.25rem;
   }
 
+  /* Ana sayfa: şerit kartları biraz genişler, haber görseli 16:9 olur */
+  .kart-seridi {
+    --serit-kart: 17rem;
+  }
+
+  .akis-satiri {
+    grid-template-columns: auto minmax(0, 1fr) 10rem;
+    gap: var(--bosluk-4);
+  }
+
+  .akis-satiri__gorsel-alani {
+    aspect-ratio: 16 / 9;
+  }
+
   /* İletişim formu: alanlar iki sütun, geniş alanlar tam satır */
   .gozlem-formu {
     padding: var(--bosluk-5);
@@ -3272,6 +3753,69 @@ html:has(.gezegen-detay[open]) {
   .haber-kart--manset .haber-kart__govde {
     flex: 0 0 auto;
     padding: var(--bosluk-5);
+  }
+
+  /* Ana sayfa şeridi: kenara taşmaz, aynı anda ~3,3 kart görünür
+     (yanda yarım görünen kart kaydırılabildiğini belli eder) */
+  .kart-seridi {
+    --serit-kart: calc((100% - 3 * var(--bosluk-4)) / 3.3);
+    margin-inline: 0;
+    padding-inline: 0;
+    scroll-padding-inline: 0;
+  }
+
+  /* Haber akışı: iki sütun */
+  .haber-akisi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--bosluk-5);
+  }
+
+  .haber-akisi .hata-kutusu {
+    grid-column: 1 / -1;
+  }
+
+  .akis-satiri {
+    grid-template-columns: auto minmax(0, 1fr) 8rem;
+  }
+
+  /* Dönüm noktaları: üstte yatay çizgi, üç sütun */
+  .donum-seridi {
+    --donum-ust: 3.5rem;            /* çizgi ile kartlar arası */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--bosluk-4);
+    padding-top: var(--donum-ust);
+    padding-left: 0;
+  }
+
+  .donum-seridi::before {
+    top: 1rem;
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--renk-camgobegi), var(--renk-mor), var(--renk-pembe));
+    transform: none;
+  }
+
+  .donum-seridi[aria-busy="true"],
+  .donum-seridi:has(.hata-kutusu) {
+    padding-top: 0;
+  }
+
+  .donum-noktasi__nokta {
+    top: calc(1rem + 1px - var(--donum-ust));
+    left: var(--bosluk-4);
+    transform: translate(0, -50%) rotate(45deg);
+  }
+
+  /* "12 yıl sonra" çizginin üstünde, iki kartın arasında ortalı */
+  .donum-noktasi__ara {
+    top: calc(1rem - var(--donum-ust) - 1.9rem);
+    bottom: auto;
+    left: calc(-1 * var(--bosluk-4) / 2);
+    height: auto;
+    transform: translateX(-50%);
   }
 
   /* İletişim: form ve rehber yan yana (Flexbox), rehber yapışkan */
