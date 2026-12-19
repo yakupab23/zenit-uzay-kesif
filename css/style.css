@@ -4870,6 +4870,53 @@ html:has(.gezegen-detay[open]) {
 }
 
 
+/* ===== Efektler mürekkebe uyarlanır =====
+   Kâğıtta ışık saçılmaz: neon hâleler kalkar, işaretler düz
+   mürekkep/bakır olarak kalır. Hareketler (dönen çerçeve, tarama
+   çizgisi, radar, eğilme) aynen çalışır; renklerini değişkenlerden
+   alırlar (bakır + indigo). */
+.tema-aydinlik .hud-etiket__nokta,
+.tema-aydinlik .radar::after,
+.tema-aydinlik .radar__iz,
+.tema-aydinlik .canli-durum__nokta,
+.tema-aydinlik .haber-kart__site::before,
+.tema-aydinlik .zaman-cizelgesi__dolgu,
+.tema-aydinlik .durum-rozeti--suruyor::before,
+.tema-aydinlik .zaman-ogesi:hover .zaman-ogesi__nokta,
+.tema-aydinlik .zaman-ogesi:focus-within .zaman-ogesi__nokta,
+.tema-aydinlik .donum-noktasi:hover .donum-noktasi__nokta,
+.tema-aydinlik .donum-noktasi:focus-within .donum-noktasi__nokta {
+  box-shadow: none;
+}
+
+.tema-aydinlik .zaman-cizelgesi__roket {
+  filter: none;
+}
+
+/* Radar: atlas pusulası gibi koyu camgöbeği mürekkeple çizilir */
+.tema-aydinlik .radar {
+  --radar-renk: var(--renk-atlas-camgobegi);
+}
+
+/* Yörünge şeridindeki Güneş: parlama yerine gravür gibi bakır halka */
+.tema-aydinlik .yorunge-seridi__gunes {
+  background: radial-gradient(circle, #f7d9a0 0%, #e8a95a 50%, #c46a2c 69%, transparent 71%);
+  box-shadow: none;
+  outline: 1px dashed rgba(156, 66, 25, 0.55);
+  outline-offset: 5px;
+}
+
+/* İmleç ışığı: soğuk neon yerine kâğıda düşen sıcak lamba ışığı */
+.tema-aydinlik .gezegen-kart::after,
+.tema-aydinlik .serit-kart::after {
+  background: radial-gradient(
+    16rem circle at var(--isik-x, 50%) var(--isik-y, 50%),
+    rgba(232, 169, 90, 0.16),
+    transparent 65%
+  );
+}
+
+
 /* ---------------------------------------------------------
    Görünmeyen animasyonlar durur (ortak.js, bölüm 7)
    .animasyon-durdu → öğe ekran dışında; .sayfa-gizli → sekme arka
