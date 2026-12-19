@@ -4,6 +4,8 @@
      2. Gezegen kartlarını createElement ile oluşturma
      3. Arama (input), tür filtresi (click), sıralama (change)
      4. Yörünge şeridi: gezegenler Güneş'e uzaklığa göre
+     5. Favoriler (localStorage)
+     6. Detay penceresi (<dialog>)
    Tüm metinler textContent ile yazılır.
    ========================================================= */
 
@@ -11,6 +13,8 @@
   "use strict";
 
   const VERI_ADRESI = "data/data.json";
+  const FAVORI_ANAHTARI = "uzay-favoriler";
+  const YILDIZ_IKONU = "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9L12 3.5Z";
   const hareketAzaltSorgusu = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const TUR_ADLARI = {
@@ -41,6 +45,7 @@
   const temizleDugmesi = document.getElementById("gezegen-temizle");
   const serit = document.getElementById("yorunge-seridi");
   const seritListesi = document.getElementById("yorunge-listesi");
+  const pencere = document.getElementById("gezegen-detay");
 
   if (!liste) {
     return;
@@ -48,7 +53,8 @@
 
   /* Uygulama durumu */
   let gezegenler = [];
-  const kartlar = new Map();          // id → { kart, veri }
+  const kartlar = new Map();          // id → { kart, detayDugmesi, favoriDugmesi, veri }
+  const favoriler = favorileriOku();
   const durum = {
     arama: "",
     filtre: "tumu",
@@ -117,7 +123,14 @@
 
     const siraNo = Uzay.ogeOlustur("span", "gezegen-kart__sira", ikiHane(gezegen.sira));
     siraNo.setAttribute("aria-hidden", "true");
-    gorselAlani.append(gorsel, siraNo);
+
+    // Favori düğmesi: aria-pressed ile açık/kapalı durumu bildirir
+    const favoriDugmesi = Uzay.ogeOlustur("button", "favori-dugmesi");
+    favoriDugmesi.type = "button";
+    favoriDugmesi.dataset.id = gezegen.id;
+    favoriDugmesi.setAttribute("aria-label", `Favori: ${gezegen.ad}`);
+    favoriDugmesi.appendChild(Uzay.svgIkonOlustur(YILDIZ_IKONU));
+    gorselAlani.append(gorsel, siraNo, favoriDugmesi);
 
     /* Metin alanı */
     const govde = Uzay.ogeOlustur("div", "gezegen-kart__govde");
@@ -144,7 +157,8 @@
     govde.append(tur, ad, veriler, altSatir);
     kart.append(gorselAlani, govde);
 
-    return { kart, detayDugmesi };
+    favoriGorunumunuAyarla(kart, favoriDugmesi, favoriler.has(gezegen.id));
+    return { kart, detayDugmesi, favoriDugmesi };
   }
 
   function kartlariOlustur() {
@@ -165,7 +179,14 @@
      ve yeniden sıralanır (görseller tekrar yüklenmez).
      --------------------------------------------------------- */
   function uygunMu(gezegen) {
-    const turUygun = durum.filtre === "tumu" || gezegen.tur === durum.filtre;
+    let turUygun;
+    if (durum.filtre === "tumu") {
+      turUygun = true;
+    } else if (durum.filtre === "favoriler") {
+      turUygun = favoriler.has(gezegen.id);
+    } else {
+      turUygun = gezegen.tur === durum.filtre;
+    }
     if (!turUygun) {
       return false;
     }
@@ -201,10 +222,17 @@
     }
 
     sonucSayisi.textContent = "Sonuç yok";
-    bosBaslik.textContent = durum.arama
-      ? `“${aramaKutusu.value.trim()}” ile eşleşen gezegen bulunamadı.`
-      : "Bu filtrede gezegen yok.";
-    bosIpucu.textContent = "Aramayı değiştirmeyi ya da filtreleri temizlemeyi deneyin.";
+    if (durum.filtre === "favoriler" && favoriler.size === 0) {
+      bosBaslik.textContent = "Henüz favori gezegenin yok.";
+      bosIpucu.textContent = "Kartlardaki yıldız düğmesiyle beğendiğin gezegenleri buraya ekleyebilirsin.";
+      temizleDugmesi.textContent = "Tüm gezegenleri göster";
+    } else {
+      bosBaslik.textContent = durum.arama
+        ? `“${aramaKutusu.value.trim()}” ile eşleşen gezegen bulunamadı.`
+        : "Bu filtrede gezegen yok.";
+      bosIpucu.textContent = "Aramayı değiştirmeyi ya da filtreleri temizlemeyi deneyin.";
+      temizleDugmesi.textContent = "Filtreleri temizle";
+    }
     bosSonuc.hidden = false;
   }
 
@@ -229,6 +257,7 @@
     filtreGrubu.querySelectorAll("[data-sayi]").forEach((alan) => {
       const tur = alan.dataset.sayi;
       if (tur === "favoriler") {
+        alan.textContent = favoriler.size;
         return;
       }
       const adet = tur === "tumu"
@@ -276,6 +305,19 @@
       filtreleriSifirla();
       aramaKutusu.focus();
     });
+
+    // Kartlardaki düğmeler (olay yetkilendirme: liste üzerinde tek dinleyici)
+    liste.addEventListener("click", (olay) => {
+      const favoriDugmesi = olay.target.closest(".favori-dugmesi");
+      if (favoriDugmesi) {
+        favoriDegistir(favoriDugmesi.dataset.id);
+        return;
+      }
+      const detayDugmesi = olay.target.closest(".gezegen-kart__detay");
+      if (detayDugmesi) {
+        detayAc(detayDugmesi.dataset.id, detayDugmesi);
+      }
+    });
   }
 
 
@@ -301,7 +343,7 @@
       const oran = (Math.log(v.gunesUzakligiMilyonKm) - enYakin) / (enUzak - enYakin);
 
       const oge = Uzay.ogeOlustur("li", "yorunge-noktasi");
-      oge.style.setProperty("--konum", `${(8 + oran * 88).toFixed(2)}%`);
+      oge.style.setProperty("--konum", `${(11 + oran * 85).toFixed(2)}%`);
       oge.style.setProperty("--boyut", `${(0.7 + 1.6 * Math.sqrt(v.capKm / enBuyukCap)).toFixed(2)}rem`);
 
       const dugme = Uzay.ogeOlustur("button", "yorunge-noktasi__dugme");
@@ -365,6 +407,180 @@
 
 
   /* ---------------------------------------------------------
+     5. FAVORİLER
+     localStorage'da gezegen kimlikleri dizisi olarak saklanır:
+     "uzay-favoriler" → ["mars", "saturn"]
+     --------------------------------------------------------- */
+  function favorileriOku() {
+    const kayit = Uzay.depo.oku(FAVORI_ANAHTARI, []);
+    // Elle bozulmuş bir kayıt sayfayı çökertmesin
+    return new Set(Array.isArray(kayit) ? kayit.filter((id) => typeof id === "string") : []);
+  }
+
+  function favoriGorunumunuAyarla(kart, dugme, favoriMi) {
+    kart.classList.toggle("gezegen-kart--favori", favoriMi);
+    dugme.classList.toggle("favori-dugmesi--etkin", favoriMi);
+    dugme.setAttribute("aria-pressed", String(favoriMi));
+    dugme.title = favoriMi ? "Favorilerden çıkar" : "Favorilere ekle";
+  }
+
+  function favoriDegistir(id) {
+    const kayit = kartlar.get(id);
+    if (!kayit) {
+      return;
+    }
+
+    if (favoriler.has(id)) {
+      favoriler.delete(id);
+    } else {
+      favoriler.add(id);
+    }
+    Uzay.depo.yaz(FAVORI_ANAHTARI, [...favoriler]);
+
+    const favoriMi = favoriler.has(id);
+    favoriGorunumunuAyarla(kayit.kart, kayit.favoriDugmesi, favoriMi);
+    if (pencere && pencere.dataset.id === id) {
+      penceredekiFavoriyiAyarla(favoriMi);
+    }
+    filtreSayilariniGuncelle();
+
+    // "Favoriler" filtresindeyken çıkarılan kart listeden kalksın
+    if (durum.filtre === "favoriler") {
+      listeyiGuncelle();
+    }
+  }
+
+
+  /* ---------------------------------------------------------
+     6. DETAY PENCERESİ
+     Yerleşik <dialog> kullanılır: showModal() odağı pencereye
+     hapseder, Esc ile kapanır. Ayrıca kapat düğmesi ve dış
+     tıklama ile kapanır; kapanınca odak açan düğmeye döner.
+     --------------------------------------------------------- */
+  let pencereyiAcanDugme = null;
+
+  function sureBicimle(saat) {
+    if (saat < 48) {
+      return `${sayi(saat, 1)} saat`;
+    }
+    const gun = saat / 24;
+    return `${sayi(saat, 1)} saat (≈ ${sayi(gun, gun < 10 ? 1 : 0)} Dünya günü)`;
+  }
+
+  function yilBicimle(gun) {
+    if (gun < 1000) {
+      return `${sayi(gun, 1)} gün`;
+    }
+    return `${sayi(gun)} gün (≈ ${sayi(gun / 365.25, 1)} yıl)`;
+  }
+
+  /** Penceredeki veri tablosunun satırları: [etiket, değer] */
+  function detayVerileri(v) {
+    return [
+      ["Güneş'e uzaklık", `${sayi(v.gunesUzakligiMilyonKm, 1)} milyon km`],
+      ["Çap", `${sayi(v.capKm)} km`],
+      ["Kütle", `${v.kutle1024Kg.toLocaleString("tr-TR", { maximumFractionDigits: 3 })} × 10²⁴ kg`],
+      ["Yoğunluk", `${sayi(v.yogunlukKgM3)} kg/m³`],
+      ["Yüzey çekimi", `${sayi(v.yercekimiMs2, 1)} m/s²`],
+      ["Gün uzunluğu", sureBicimle(v.gunUzunluguSaat)],
+      ["Yörünge süresi", yilBicimle(v.yorungeSuresiGun)],
+      ["Ortalama sıcaklık", `${sayi(v.ortalamaSicaklikC)} °C`],
+      ["Uydu sayısı", sayi(v.uyduSayisi)],
+      ["Halka sistemi", v.halkaSistemi ? "Var" : "Yok"]
+    ];
+  }
+
+  function penceredekiFavoriyiAyarla(favoriMi) {
+    const dugme = document.getElementById("detay-favori");
+    dugme.setAttribute("aria-pressed", String(favoriMi));
+    dugme.classList.toggle("gezegen-detay__favori--etkin", favoriMi);
+    document.getElementById("detay-favori-metin").textContent = favoriMi ? "Favorilerde" : "Favorilere ekle";
+  }
+
+  function pencereyiDoldur(gezegen) {
+    pencere.dataset.id = gezegen.id;
+
+    const gorsel = document.getElementById("detay-gorsel");
+    gorsel.src = gezegen.gorsel;
+    gorsel.alt = gezegen.alt;
+
+    const tur = document.getElementById("detay-tur");
+    tur.className = `tur-etiketi tur-etiketi--${gezegen.tur}`;
+    tur.textContent = TUR_ADLARI[gezegen.tur] || gezegen.tur;
+
+    document.getElementById("detay-ad").textContent = gezegen.ad;
+    document.getElementById("detay-ozet").textContent = gezegen.ozet;
+
+    const tablo = document.getElementById("detay-veriler");
+    tablo.replaceChildren(...detayVerileri(gezegen.veriler).map(([etiket, deger]) => veriSatiri(etiket, deger)));
+
+    const ilginc = document.getElementById("detay-ilginc");
+    const bilgiler = Array.isArray(gezegen.ilginc) ? gezegen.ilginc : [];
+    ilginc.replaceChildren(...bilgiler.map((bilgi) => Uzay.ogeOlustur("li", null, bilgi)));
+
+    // Görsel kaynağı yalnızca https ise bağlantı olarak verilir
+    const gorselKaynagi = document.getElementById("detay-gorsel-kaynagi");
+    gorselKaynagi.href = /^https:\/\//.test(gezegen.gorselKaynagi || "") ? gezegen.gorselKaynagi : "https://images.nasa.gov/";
+
+    penceredekiFavoriyiAyarla(favoriler.has(gezegen.id));
+  }
+
+  function detayAc(id, acanDugme) {
+    const kayit = kartlar.get(id);
+    if (!kayit || !pencere) {
+      return;
+    }
+    pencereyiAcanDugme = acanDugme || null;
+    pencereyiDoldur(kayit.veri);
+
+    if (typeof pencere.showModal === "function") {
+      pencere.showModal();
+    } else {
+      pencere.setAttribute("open", "");   // çok eski tarayıcılar için
+    }
+    pencere.querySelector(".gezegen-detay__ic").scrollTop = 0;
+    // Chrome kaydırılabilir kutuya odaklanabiliyor; odağı açıkça kapat düğmesine ver
+    document.getElementById("detay-kapat").focus();
+  }
+
+  function pencereyiKapat() {
+    if (typeof pencere.close === "function") {
+      pencere.close();
+    } else {
+      pencere.removeAttribute("open");
+      pencere.dispatchEvent(new Event("close"));
+    }
+  }
+
+  function pencereyiBagla() {
+    if (!pencere) {
+      return;
+    }
+
+    document.getElementById("detay-kapat").addEventListener("click", pencereyiKapat);
+
+    document.getElementById("detay-favori").addEventListener("click", () => {
+      favoriDegistir(pencere.dataset.id);
+    });
+
+    // Karartılmış arka plana tıklanınca kapat (tıklama pencerenin kendisine düşer)
+    pencere.addEventListener("click", (olay) => {
+      if (olay.target === pencere) {
+        pencereyiKapat();
+      }
+    });
+
+    // Kapanınca (Esc dahil) odak, pencereyi açan düğmeye dönsün
+    pencere.addEventListener("close", () => {
+      if (pencereyiAcanDugme && pencereyiAcanDugme.isConnected) {
+        pencereyiAcanDugme.focus();
+      }
+      pencereyiAcanDugme = null;
+    });
+  }
+
+
+  /* ---------------------------------------------------------
      1. VERİYİ YÜKLE
      --------------------------------------------------------- */
   async function verileriYukle() {
@@ -399,5 +615,6 @@
   /* BAŞLAT */
   olaylariBagla();
   seridiBagla();
+  pencereyiBagla();
   verileriYukle();
 })();

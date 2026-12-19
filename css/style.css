@@ -1396,6 +1396,238 @@ fieldset.arac-cubugu__alan {
   margin-top: auto;
 }
 
+/* Favori kartın çerçevesinde pembe bir iz */
+.gezegen-kart--favori {
+  border-color: color-mix(in srgb, var(--renk-pembe) 45%, transparent);
+}
+
+/* Favori düğmesi: görsel alanının sağ üst köşesinde yıldız.
+   Görsel alanı iki temada da koyu olduğu için renkler sabit. */
+.favori-dugmesi {
+  position: absolute;
+  top: var(--bosluk-2);
+  right: var(--bosluk-2);
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--kose-kucuk);
+  background: rgba(5, 7, 26, 0.55);
+  color: rgba(238, 242, 255, 0.85);
+  transition: color var(--gecis-hizli), border-color var(--gecis-hizli), background-color var(--gecis-hizli);
+}
+
+.favori-dugmesi svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  transition: transform var(--gecis);
+}
+
+.favori-dugmesi:hover,
+.favori-dugmesi:focus-visible {
+  border-color: #f472b6;
+  color: #f472b6;
+}
+
+.favori-dugmesi:hover svg {
+  transform: scale(1.12);
+}
+
+/* Etkin: yıldızın içi dolar ve kısa bir "pıt" animasyonu oynar */
+.favori-dugmesi--etkin {
+  border-color: #f472b6;
+  background: rgba(244, 114, 182, 0.18);
+  color: #f472b6;
+}
+
+.favori-dugmesi--etkin svg path {
+  fill: currentColor;
+}
+
+.favori-dugmesi--etkin svg {
+  animation: yildiz-pit 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes yildiz-pit {
+  0%   { transform: scale(0.6) rotate(-30deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+
+/* ===== Gezegen detay penceresi (<dialog>) =====
+   Telefon: neredeyse tam ekran, içerik kayar.
+   Masaüstü: solda görsel, sağda veriler. */
+.gezegen-detay {
+  width: min(100% - 2 * var(--bosluk-3), 60rem);
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--bosluk-3));
+  margin: auto;                  /* "* { margin: 0 }" ortalamayı bozmasın */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--renk-metin);
+  overflow: visible;
+}
+
+.gezegen-detay[open] {
+  animation: pencere-acilis 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.gezegen-detay::backdrop {
+  background: rgba(4, 5, 15, 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+@keyframes pencere-acilis {
+  from { opacity: 0; transform: translateY(1rem) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Pencere açıkken arkadaki sayfa kaymasın */
+html:has(.gezegen-detay[open]) {
+  overflow: hidden;
+}
+
+.gezegen-detay__ic {
+  display: grid;
+  grid-template-columns: 1fr;
+  max-height: inherit;
+  overflow-x: hidden;            /* HUD köşebentleri yatay kaydırma açmasın */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--renk-panel);
+}
+
+.gezegen-detay__kapat {
+  position: sticky;
+  top: var(--bosluk-2);
+  z-index: 2;
+  justify-self: end;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: var(--bosluk-2) var(--bosluk-2) calc(-2.75rem - var(--bosluk-2)) 0;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--kose-kucuk);
+  background: rgba(5, 7, 26, 0.6);
+  color: #eef2ff;
+  transition: border-color var(--gecis-hizli), color var(--gecis-hizli);
+}
+
+.gezegen-detay__kapat:hover,
+.gezegen-detay__kapat:focus-visible {
+  border-color: #3cf0ff;
+  color: #3cf0ff;
+}
+
+/* Görsel alanı: kartlardaki gibi koyu pencere */
+.gezegen-detay__gorsel-alani {
+  display: grid;
+  place-items: center;
+  padding: var(--bosluk-5) var(--bosluk-4);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(60, 240, 255, 0.12), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 100% 2rem,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 2rem 100%,
+    #05071a;
+}
+
+.gezegen-detay__gorsel {
+  width: min(70%, 18rem);
+  mix-blend-mode: screen;
+}
+
+.gezegen-detay__icerik {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--bosluk-3);
+  padding: var(--bosluk-4);
+}
+
+.gezegen-detay__ad {
+  font-size: var(--boyut-h2);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.gezegen-detay__ozet {
+  color: var(--renk-metin-soluk);
+}
+
+.gezegen-detay__ara-baslik {
+  margin-top: var(--bosluk-3);
+  font-family: var(--yazi-veri);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--renk-camgobegi);
+}
+
+/* Penceredeki favori düğmesi */
+.gezegen-detay__favori .yildiz-ikonu path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.gezegen-detay__favori--etkin {
+  --dugme-vurgu: var(--renk-pembe);
+  color: var(--renk-pembe);
+}
+
+.gezegen-detay__favori--etkin .yildiz-ikonu path {
+  fill: currentColor;
+}
+
+/* Veri tablosu: iki sütunlu küçük HUD hücreleri */
+.veri-tablosu {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  width: 100%;
+  border: 1px solid var(--renk-kenar);
+  background: var(--renk-kenar);   /* hücreler arası 1px çizgi */
+}
+
+.veri-tablosu .veri-satiri {
+  padding: var(--bosluk-2) var(--bosluk-3);
+  background: var(--renk-panel);
+}
+
+.gezegen-detay__ilginc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-2);
+}
+
+.gezegen-detay__ilginc li {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.gezegen-detay__ilginc li::before {
+  content: "›";
+  position: absolute;
+  left: 0;
+  color: var(--renk-camgobegi);
+  font-family: var(--yazi-veri);
+}
+
+.gezegen-detay__kaynak {
+  margin-top: var(--bosluk-2);
+  font-family: var(--yazi-veri);
+  font-size: 0.75rem;
+  color: var(--renk-metin-soluk);
+}
+
 
 /* ===== Yörünge şeridi (gezegenler sayfası başlığı) =====
    Telefonda yatay kaydırılır; tablet ve üstünde tam sığar. */
@@ -1415,6 +1647,7 @@ fieldset.arac-cubugu__alan {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
+  scrollbar-color: var(--renk-kenar-vurgulu) transparent;
   /* Kaydırılabildiğini belli etmek için sağ kenarda solma */
   -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
   mask-image: linear-gradient(90deg, #000 85%, transparent);
@@ -1871,6 +2104,27 @@ fieldset.arac-cubugu__alan {
 
   .yorunge-seridi__hat {
     height: 11rem;
+  }
+
+  /* Detay penceresi: solda görsel, sağda veriler */
+  .gezegen-detay__ic {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .gezegen-detay__kapat {
+    grid-column: 1 / -1;
+  }
+
+  .gezegen-detay__gorsel-alani {
+    padding: var(--bosluk-5);
+  }
+
+  .gezegen-detay__gorsel {
+    width: 100%;
+  }
+
+  .gezegen-detay__icerik {
+    padding: var(--bosluk-5);
   }
 }
 
