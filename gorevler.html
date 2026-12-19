@@ -61,9 +61,18 @@
 
   <main id="ana-icerik">
       <section class="sayfa-basi" aria-labelledby="sayfa-baslik">
-        <p class="ust-etiket">1957'den bugüne</p>
-        <h1 id="sayfa-baslik">Uzay görevleri</h1>
-        <p>İnsanlığın uzaydaki dönüm noktaları, onlu yıllara ve ajanslara göre süzülebilir bir zaman çizelgesinde.</p>
+        <div class="sayfa-basi__ust">
+          <div class="sayfa-basi__metin">
+            <p class="ust-etiket">1957'den bugüne</p>
+            <h1 id="sayfa-baslik">Uzay görevleri</h1>
+            <p>İnsanlığın uzaydaki dönüm noktaları, onlu yıllara ve ajanslara göre süzülebilir bir zaman çizelgesinde.</p>
+          </div>
+          <!-- HUD veri paneli: değerler JS ile hesaplanıp yazılır (data.json) -->
+          <aside class="hud-panel hud-cerceve" id="hud-panel" aria-labelledby="hud-panel-baslik" aria-busy="true" data-durum="yukleniyor">
+            <h2 class="hud-panel__baslik" id="hud-panel-baslik">Arşiv özeti</h2>
+            <dl class="hud-panel__liste"></dl>
+          </aside>
+        </div>
       </section>
 
       <section class="bolum belir" aria-labelledby="zaman-baslik">

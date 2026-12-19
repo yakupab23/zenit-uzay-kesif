@@ -15,6 +15,8 @@
      Uzay.sadelestir(metin)           → aramada harf/aksan farkını yok sayar
      Uzay.goreceZaman(tarihMetni)     → "3 saat önce" (bir haftadan eskiyse tam tarih)
      Uzay.guvenliAdres(adres)         → yalnızca https: adresleri kabul eder
+     Uzay.hudPaneliDoldur(panel, ogeler, durum) → sayfa başı HUD veri paneli
+     Uzay.hudPaneliBekliyor / hudPaneliHata(panel, etiketler) → "…" / "—"
      Uzay.belirmeyiIzle(oge)          → kaydırınca belirme (ortak.js doldurur)
    ========================================================= */
 
@@ -272,6 +274,44 @@
   }
 
 
+  /* ---------- HUD veri paneli ---------- */
+
+  /**
+   * Sayfa başındaki HUD panelini (<aside class="hud-panel">) doldurur.
+   *   ogeler: [{ etiket: "Görev", deger: "18", ek: "2 görev sürüyor" }]
+   *           (ek isteğe bağlı, değerin altına küçük yazılır)
+   *   durum:  "yukleniyor" | "hazir" | "hata"
+   * Değerler hesaplanmış sayı/metindir; hepsi textContent ile yazılır.
+   */
+  function hudPaneliDoldur(panel, ogeler, durum = "hazir") {
+    const liste = panel && panel.querySelector(".hud-panel__liste");
+    if (!liste) {
+      return;
+    }
+    liste.replaceChildren(...ogeler.map(({ etiket, deger, ek }) => {
+      const grup = ogeOlustur("div", "hud-panel__oge");
+      const degerOgesi = ogeOlustur("dd", "hud-panel__deger", deger);
+      if (ek) {
+        degerOgesi.appendChild(ogeOlustur("span", "hud-panel__ek", ek));
+      }
+      grup.append(ogeOlustur("dt", "hud-panel__etiket", etiket), degerOgesi);
+      return grup;
+    }));
+    panel.dataset.durum = durum;
+    panel.setAttribute("aria-busy", String(durum === "yukleniyor"));
+  }
+
+  /** Yüklenirken etiketler görünsün, değerler "…" olsun */
+  function hudPaneliBekliyor(panel, etiketler) {
+    hudPaneliDoldur(panel, etiketler.map((etiket) => ({ etiket, deger: "…" })), "yukleniyor");
+  }
+
+  /** Veri gelmezse panel kaybolmasın, değerler "—" olsun */
+  function hudPaneliHata(panel, etiketler) {
+    hudPaneliDoldur(panel, etiketler.map((etiket) => ({ etiket, deger: "—", ek: "veri yok" })), "hata");
+  }
+
+
   /* ---------- Arama ---------- */
 
   /** Aramada büyük/küçük harf ve Türkçe karakter farkını yok sayar:
@@ -300,6 +340,9 @@
     sadelestir,
     goreceZaman,
     guvenliAdres,
+    hudPaneliDoldur,
+    hudPaneliBekliyor,
+    hudPaneliHata,
     /* ortak.js bunu IntersectionObserver'lı sürümle değiştirir.
        O dosya çalışmazsa bile öğeler görünür olsun diye varsayılan: */
     belirmeyiIzle(oge) {

@@ -427,7 +427,80 @@
   }
 
 
+  /* ---------------------------------------------------------
+     Sayfa başı HUD paneli: "Bu geceki gök"
+     Bu sayfanın veri dosyası yok; değerler bugünün tarihinden
+     hesaplanır. Ay evresi: bilinen bir yeni Ay anından (6 Ocak
+     2000, 18:14 UTC) bu yana geçen günlerin, sinodik aya
+     (29,53 gün: yeni Ay'dan yeni Ay'a) bölümünden kalan
+     "Ay yaşı". Aydınlık oranı yaşın kosinüsünden bulunur.
+     --------------------------------------------------------- */
+  const gokPaneli = document.getElementById("hud-panel");
+  const SINODIK_AY = 29.530588853;              // gün
+  const REFERANS_YENI_AY = Date.UTC(2000, 0, 6, 18, 14);
+  const BIR_GUN = 24 * 60 * 60 * 1000;
+  const AY_EVRELERI = [                         // [Ay yaşının üst sınırı (gün), evre]
+    [1.85, "Yeni Ay"],
+    [5.54, "Büyüyen hilal"],
+    [9.23, "İlk dördün"],
+    [12.92, "Büyüyen şişkin Ay"],
+    [16.61, "Dolunay"],
+    [20.3, "Küçülen şişkin Ay"],
+    [23.99, "Son dördün"],
+    [27.68, "Küçülen hilal"],
+    [Infinity, "Yeni Ay"]
+  ];
+
+  function ayDurumu(tarih) {
+    const gecenGun = (tarih.getTime() - REFERANS_YENI_AY) / BIR_GUN;
+    const yas = ((gecenGun % SINODIK_AY) + SINODIK_AY) % SINODIK_AY;
+    const aydinlik = (1 - Math.cos((2 * Math.PI * yas) / SINODIK_AY)) / 2;
+    const evre = AY_EVRELERI.find(([sinir]) => yas < sinir)[1];
+    return { yas, aydinlik, evre };
+  }
+
+  /** Ay ne kadar parlaksa sönük cisimler o kadar zor görünür */
+  function gozlemKosulu(aydinlik) {
+    if (aydinlik < 0.35) {
+      return ["Karanlık gök", "sönük meteorlar için uygun"];
+    }
+    if (aydinlik < 0.75) {
+      return ["Orta", "parlak gezegenler rahat görünür"];
+    }
+    return ["Parlak Ay", "sönük cisimler zor seçilir"];
+  }
+
+  function gokPaneliniGuncelle() {
+    const simdi = new Date();
+    const ay = ayDurumu(simdi);
+    const [kosul, kosulNotu] = gozlemKosulu(ay.aydinlik);
+    const gunAdi = simdi.toLocaleDateString("tr-TR", { weekday: "long" });
+    const saatDilimi = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+
+    Uzay.hudPaneliDoldur(gokPaneli, [
+      {
+        etiket: "Bugün",
+        deger: simdi.toLocaleDateString("tr-TR", { day: "numeric", month: "long" }),
+        ek: `${simdi.getFullYear()}, ${gunAdi}`
+      },
+      {
+        etiket: "Yerel saat",
+        deger: simdi.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }),
+        ek: saatDilimi.replace(/_/g, " ")
+      },
+      {
+        etiket: "Ay evresi",
+        deger: ay.evre,
+        ek: `%${Math.round(ay.aydinlik * 100)} aydınlık · ${ay.yas.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} günlük`
+      },
+      { etiket: "Gözlem koşulu", deger: kosul, ek: kosulNotu }
+    ]);
+  }
+
+
   /* BAŞLAT */
+  gokPaneliniGuncelle();
+  window.setInterval(gokPaneliniGuncelle, 30 * 1000);   // saat güncel kalsın
   alanlar.tarih.max = bugununTarihi();   // takvimde gelecek günler seçilemesin
   olaylariBagla();
   taslagiYukle();

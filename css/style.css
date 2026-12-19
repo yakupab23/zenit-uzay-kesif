@@ -954,6 +954,110 @@ body::after {
   color: var(--renk-metin-soluk);
 }
 
+/* Sayfa başı: metin + HUD veri paneli.
+   Telefon/tablet: panel metnin altında. Masaüstü: panel sağda
+   (Flexbox), başlığın yanındaki boşluğu doldurur. */
+.sayfa-basi__ust {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bosluk-4);
+}
+
+.sayfa-basi__metin {
+  min-width: 0;
+}
+
+.hud-panel {
+  padding: var(--bosluk-3) var(--bosluk-4) var(--bosluk-4);
+  -webkit-backdrop-filter: blur(var(--cam-bulaniklik));
+  backdrop-filter: blur(var(--cam-bulaniklik));
+}
+
+/* Başlık: yanıp sönen "kayıt" noktası + mono yazı */
+.hud-panel__baslik {
+  display: flex;
+  align-items: center;
+  gap: var(--bosluk-2);
+  margin-bottom: var(--bosluk-3);
+  padding-bottom: var(--bosluk-2);
+  border-bottom: 1px dashed var(--renk-kenar);
+  font-family: var(--yazi-veri);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--renk-camgobegi);
+}
+
+.hud-panel__baslik::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  animation: hud-nokta 2s ease-in-out infinite;
+}
+
+@keyframes hud-nokta {
+  50% { opacity: 0.25; }
+}
+
+.hud-panel__liste {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bosluk-3) var(--bosluk-4);
+  margin: 0;
+}
+
+.hud-panel__oge {
+  min-width: 0;
+  padding-left: var(--bosluk-3);
+  border-left: 2px solid color-mix(in srgb, var(--renk-camgobegi) 45%, transparent);
+}
+
+.hud-panel__etiket {
+  font-family: var(--yazi-veri);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--renk-metin-soluk);
+}
+
+.hud-panel__deger {
+  margin: 0.15rem 0 0;
+  font-family: var(--yazi-baslik);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--renk-metin);
+  overflow-wrap: break-word;
+}
+
+.hud-panel__ek {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--yazi-veri);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--renk-metin-soluk);
+}
+
+/* Yüklenirken "…" yanıp söner; hata olursa değerler sönük kalır */
+.hud-panel[data-durum="yukleniyor"] .hud-panel__deger {
+  color: var(--renk-metin-soluk);
+  animation: hud-nokta 1.2s ease-in-out infinite;
+}
+
+.hud-panel[data-durum="hata"] .hud-panel__deger {
+  color: var(--renk-metin-soluk);
+}
+
+.hud-panel[data-durum="hata"] .hud-panel__baslik {
+  color: var(--renk-hata);
+}
+
 /* Genel içerik bölümü */
 .bolum {
   padding-block: var(--bosluk-5);
@@ -3699,6 +3803,11 @@ html:has(.gezegen-detay[open]) {
     top: 1.25rem;
   }
 
+  /* HUD paneli: dört değer tek satırda */
+  .hud-panel__liste {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   /* Filtreler: yer var, alt satıra sarar; kayma ve solma yok */
   .filtre-grubu {
     flex-wrap: wrap;
@@ -3775,6 +3884,44 @@ html:has(.gezegen-detay[open]) {
 
   .logo {
     margin-right: 0;
+  }
+
+  /* Sayfa başı (Grid): etiket ve dev başlık tam genişlik (kelime
+     bölünmesin), altında açıklama solda, HUD paneli sağda.
+     .sayfa-basi__metin "display: contents" ile kendi kutusunu
+     bırakır; içindeki öğeler doğrudan bu ızgaraya yerleşir. */
+  .sayfa-basi__ust {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    /* etiket, başlık, en fazla 3 metin satırı, sonda esnek boş satır */
+    grid-template-rows: auto auto auto auto auto 1fr;
+    column-gap: var(--bosluk-6);
+    align-items: start;
+  }
+
+  .sayfa-basi__metin {
+    display: contents;
+  }
+
+  .sayfa-basi__metin > * {
+    grid-column: 1;
+  }
+
+  .sayfa-basi__metin > .ust-etiket,
+  .sayfa-basi__metin > h1 {
+    grid-column: 1 / -1;
+  }
+
+  /* Açıklamanın yanından ızgaranın sonuna kadar uzanır. Panel
+     metinden uzunsa fazla yükseklik sondaki esnek (1fr) satıra
+     gider; metin satırlarının arası açılmaz. */
+  .hud-panel {
+    grid-column: 2;
+    grid-row: 3 / -1;
+  }
+
+  .hud-panel__liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   /* JS olsun olmasın menü aynı görünür */

@@ -31,6 +31,9 @@
   const canliDurum = document.getElementById("canli-durum");
   const canliDurumEtiketi = document.getElementById("canli-durum-etiket");
   const canliDurumMetni = document.getElementById("canli-durum-metin");
+  const ozetPaneli = document.getElementById("hud-panel");
+  const OZET_ETIKETLERI = ["Arşivde", "Yüklenen", "Kaynak", "En yeni"];
+  const sayiBicimi = new Intl.NumberFormat("tr-TR");
 
   if (!liste) {
     return;
@@ -40,6 +43,7 @@
   const haberler = [];              // { veri, kart, aranan } (yüklenme sırasıyla)
   const yuklenenIdler = new Set();  // aynı haber iki kez gelirse atla
   let sonrakiAdres = null;          // API'nin "next" bağlantısı
+  let arsivToplami = null;          // API'nin "count" alanı: arşivdeki toplam haber
   let yukleniyor = false;
   const durum = {
     arama: "",
@@ -336,6 +340,32 @@
     dahaFazlaDurumu.textContent = "Tüm haberler yüklendi.";
   }
 
+  /* ---------------------------------------------------------
+     Sayfa başı HUD paneli: değerler API cevabından hesaplanır
+     ("count" alanı + yüklenen haberler). "Daha fazla yükle"de
+     yeniden hesaplanır.
+     --------------------------------------------------------- */
+  function ozetPaneliniGuncelle() {
+    const siteSayilari = new Map();
+    haberler.forEach(({ veri }) => {
+      const site = veri.news_site || "Bilinmeyen kaynak";
+      siteSayilari.set(site, (siteSayilari.get(site) || 0) + 1);
+    });
+    const [enCokSite, enCokSayi] = [...siteSayilari].sort((a, b) => b[1] - a[1])[0];
+    const enYeni = haberler.reduce((a, b) => (b.veri.published_at > a.veri.published_at ? b : a)).veri;
+
+    Uzay.hudPaneliDoldur(ozetPaneli, [
+      {
+        etiket: OZET_ETIKETLERI[0],
+        deger: Number.isFinite(arsivToplami) ? sayiBicimi.format(arsivToplami) : "—",
+        ek: "API'deki toplam haber"
+      },
+      { etiket: OZET_ETIKETLERI[1], deger: sayiBicimi.format(haberler.length), ek: sonrakiAdres ? "daha fazlası var" : "hepsi yüklendi" },
+      { etiket: OZET_ETIKETLERI[2], deger: sayiBicimi.format(siteSayilari.size), ek: `en çok: ${enCokSite} (${enCokSayi})` },
+      { etiket: OZET_ETIKETLERI[3], deger: Uzay.goreceZaman(enYeni.published_at), ek: enYeni.news_site || "" }
+    ]);
+  }
+
   async function dahaFazlaYukle() {
     if (yukleniyor || !sonrakiAdres) {
       return;
@@ -355,6 +385,10 @@
 
       const eklenen = haberleriEkle(veri.results);
       sonrakiAdres = Uzay.guvenliAdres(veri.next);
+      if (Number.isFinite(veri.count)) {
+        arsivToplami = veri.count;
+      }
+      ozetPaneliniGuncelle();
       siteFiltreleriniOlustur();
       listeyiGuncelle();
 
@@ -384,6 +418,7 @@
     sonucSayisi.textContent = "";
     canliDurumuAyarla("baglaniyor", "Bağlanılıyor…");
     Uzay.yukleniyorGoster(liste, 6);
+    Uzay.hudPaneliBekliyor(ozetPaneli, OZET_ETIKETLERI);
 
     try {
       const veri = await Uzay.veriGetir(ILK_ADRES);
@@ -395,6 +430,8 @@
       Uzay.yuklemeyiBitir(liste);
       haberleriEkle(veri.results);
       sonrakiAdres = Uzay.guvenliAdres(veri.next);
+      arsivToplami = Number.isFinite(veri.count) ? veri.count : null;
+      ozetPaneliniGuncelle();
 
       siteFiltreleriniOlustur();
       listeyiGuncelle();
@@ -403,6 +440,7 @@
       canliDurumuAyarla("bagli", `Son güncelleme ${saatMetni(new Date())}`);
     } catch (hata) {
       canliDurumuAyarla("hata", "Bağlantı yok");
+      Uzay.hudPaneliHata(ozetPaneli, OZET_ETIKETLERI);
       Uzay.hataKutusuGoster(liste, {
         mesaj: "Haberler yüklenemedi.",
         ipucu: "İnternet bağlantınızı kontrol edip tekrar deneyin.",

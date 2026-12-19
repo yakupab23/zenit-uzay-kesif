@@ -46,6 +46,8 @@
   const serit = document.getElementById("yorunge-seridi");
   const seritListesi = document.getElementById("yorunge-listesi");
   const pencere = document.getElementById("gezegen-detay");
+  const ozetPaneli = document.getElementById("hud-panel");
+  const OZET_ETIKETLERI = ["Gök cismi", "En uzak", "En büyük", "Toplam uydu"];
 
   if (!liste) {
     return;
@@ -395,6 +397,29 @@
     detayAc(id, kayit.detayDugmesi);
   }
 
+  /* ---------------------------------------------------------
+     Sayfa başı HUD paneli: değerler data.json'dan hesaplanır
+     (sayılar elle yazılmaz; veri değişirse panel de değişir)
+     --------------------------------------------------------- */
+  function enBuyugu(dizi, olcut) {
+    return dizi.reduce((enIyi, oge) => (olcut(oge) > olcut(enIyi) ? oge : enIyi));
+  }
+
+  function ozetPaneliniDoldur() {
+    const cuceSayisi = gezegenler.filter((g) => g.tur === "cuce").length;
+    const enUzak = enBuyugu(gezegenler, (g) => g.veriler.gunesUzakligiMilyonKm);
+    const enBuyuk = enBuyugu(gezegenler, (g) => g.veriler.capKm);
+    const enCokUydu = enBuyugu(gezegenler, (g) => g.veriler.uyduSayisi);
+    const toplamUydu = gezegenler.reduce((toplam, g) => toplam + g.veriler.uyduSayisi, 0);
+
+    Uzay.hudPaneliDoldur(ozetPaneli, [
+      { etiket: OZET_ETIKETLERI[0], deger: sayi(gezegenler.length), ek: `${gezegenler.length - cuceSayisi} gezegen · ${cuceSayisi} cüce` },
+      { etiket: OZET_ETIKETLERI[1], deger: enUzak.ad, ek: `${sayi(enUzak.veriler.gunesUzakligiMilyonKm, 1)} mn km` },
+      { etiket: OZET_ETIKETLERI[2], deger: enBuyuk.ad, ek: `çap ${sayi(enBuyuk.veriler.capKm)} km` },
+      { etiket: OZET_ETIKETLERI[3], deger: sayi(toplamUydu), ek: `en çok: ${enCokUydu.ad} (${sayi(enCokUydu.veriler.uyduSayisi)})` }
+    ]);
+  }
+
   function seridiBagla() {
     if (!seritListesi) {
       return;
@@ -590,6 +615,7 @@
     bosSonuc.hidden = true;
     sonucSayisi.textContent = "";
     Uzay.yukleniyorGoster(liste, 6);
+    Uzay.hudPaneliBekliyor(ozetPaneli, OZET_ETIKETLERI);
 
     try {
       const veri = await Uzay.veriGetir(VERI_ADRESI);
@@ -598,6 +624,7 @@
       }
 
       gezegenler = veri.gezegenler;
+      ozetPaneliniDoldur();
       kartlariOlustur();
       seridiOlustur();
       filtreSayilariniGuncelle();
@@ -605,6 +632,7 @@
       araclariEtkinlestir(true);
       adrestekiGezegeniAc();
     } catch (hata) {
+      Uzay.hudPaneliHata(ozetPaneli, OZET_ETIKETLERI);
       Uzay.hataKutusuGoster(liste, {
         mesaj: "Gezegen verileri yüklenemedi.",
         ipucu: "Siteyi yerel bir sunucuyla veya canlı adresten açmayı deneyin.",

@@ -39,6 +39,8 @@
   const temizleDugmesi = document.getElementById("gorev-temizle");
   const dolgu = document.getElementById("cizelge-dolgu");
   const roket = document.getElementById("cizelge-roket");
+  const ozetPaneli = document.getElementById("hud-panel");
+  const OZET_ETIKETLERI = ["Görev", "Yıl aralığı", "Ajans", "En yeni"];
 
   if (!liste) {
     return;
@@ -400,12 +402,39 @@
   /* ---------------------------------------------------------
      1. VERİYİ YÜKLE
      --------------------------------------------------------- */
+  /* ---------------------------------------------------------
+     Sayfa başı HUD paneli: değerler data.json'dan hesaplanır
+     --------------------------------------------------------- */
+  function ozetPaneliniDoldur() {
+    const yillar = gorevler.map((g) => Number(g.tarih.slice(0, 4)));
+    const ilkYil = Math.min(...yillar);
+    const sonYil = Math.max(...yillar);
+    const surenSayisi = gorevler.filter((g) => g.durum === "suruyor").length;
+
+    // Ajans başına görev sayısı (ortak görevler her ajansa sayılır)
+    const ajansSayilari = new Map();
+    gorevler.forEach((g) => g.ajanslar.forEach((ajans) => {
+      ajansSayilari.set(ajans, (ajansSayilari.get(ajans) || 0) + 1);
+    }));
+    const [enCokAjans, enCokSayi] = [...ajansSayilari].sort((a, b) => b[1] - a[1])[0];
+
+    const enYeni = gorevler.reduce((a, b) => (b.tarih > a.tarih ? b : a));
+
+    Uzay.hudPaneliDoldur(ozetPaneli, [
+      { etiket: OZET_ETIKETLERI[0], deger: String(gorevler.length), ek: `${surenSayisi} görev hâlâ sürüyor` },
+      { etiket: OZET_ETIKETLERI[1], deger: `${ilkYil}–${sonYil}`, ek: `${sonYil - ilkYil} yıl` },
+      { etiket: OZET_ETIKETLERI[2], deger: String(ajansSayilari.size), ek: `en çok: ${enCokAjans} (${enCokSayi})` },
+      { etiket: OZET_ETIKETLERI[3], deger: enYeni.ad, ek: Uzay.tarihBicimle(enYeni.tarih) }
+    ]);
+  }
+
   async function verileriYukle() {
     araclariEtkinlestir(false);
     bosSonuc.hidden = true;
     sonucSayisi.textContent = "";
     cizelge.classList.add("zaman-cizelgesi--yukleniyor");
     Uzay.yukleniyorGoster(liste, 3);
+    Uzay.hudPaneliBekliyor(ozetPaneli, OZET_ETIKETLERI);
 
     try {
       const veri = await Uzay.veriGetir(VERI_ADRESI);
@@ -414,6 +443,7 @@
       }
 
       gorevler = veri.gorevler;
+      ozetPaneliniDoldur();
       cizelge.classList.remove("zaman-cizelgesi--yukleniyor");
       kartlariOlustur();
       onlukFiltreleriniOlustur();
@@ -423,6 +453,7 @@
       araclariEtkinlestir(true);
       adrestekiGoreveGit();
     } catch (hata) {
+      Uzay.hudPaneliHata(ozetPaneli, OZET_ETIKETLERI);
       Uzay.hataKutusuGoster(liste, {
         mesaj: "Görev verileri yüklenemedi.",
         ipucu: "Siteyi yerel bir sunucuyla veya canlı adresten açmayı deneyin.",

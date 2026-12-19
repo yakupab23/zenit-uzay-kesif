@@ -61,9 +61,18 @@
 
   <main id="ana-icerik">
       <section class="sayfa-basi" aria-labelledby="sayfa-baslik">
-        <p class="ust-etiket">Güneş Sistemi</p>
-        <h1 id="sayfa-baslik">Gezegenler</h1>
-        <p>Sekiz gezegen ve bir cüce gezegen. Ara, türe göre filtrele, beğendiklerini favorilerine ekle.</p>
+        <div class="sayfa-basi__ust">
+          <div class="sayfa-basi__metin">
+            <p class="ust-etiket">Güneş Sistemi</p>
+            <h1 id="sayfa-baslik">Gezegenler</h1>
+            <p>Sekiz gezegen ve bir cüce gezegen. Ara, türe göre filtrele, beğendiklerini favorilerine ekle.</p>
+          </div>
+          <!-- HUD veri paneli: değerler JS ile hesaplanıp yazılır (data.json) -->
+          <aside class="hud-panel hud-cerceve" id="hud-panel" aria-labelledby="hud-panel-baslik" aria-busy="true" data-durum="yukleniyor">
+            <h2 class="hud-panel__baslik" id="hud-panel-baslik">Sistem özeti</h2>
+            <dl class="hud-panel__liste"></dl>
+          </aside>
+        </div>
 
         <!-- Yörünge şeridi: gezegenler Güneş'e uzaklıklarına göre dizilir (JS doldurur) -->
         <div class="yorunge-seridi" id="yorunge-seridi" hidden>

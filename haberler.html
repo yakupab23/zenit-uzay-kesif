@@ -61,18 +61,27 @@
 
   <main id="ana-icerik">
       <section class="sayfa-basi" aria-labelledby="sayfa-baslik">
-        <p class="ust-etiket">Canlı akış</p>
-        <h1 id="sayfa-baslik">Uzay haberleri</h1>
-        <p>Roket fırlatmalarından yeni keşiflere, dünyanın dört bir yanındaki uzay sitelerinden en son haberler.</p>
+        <div class="sayfa-basi__ust">
+          <div class="sayfa-basi__metin">
+            <p class="ust-etiket">Canlı akış</p>
+            <h1 id="sayfa-baslik">Uzay haberleri</h1>
+            <p>Roket fırlatmalarından yeni keşiflere, dünyanın dört bir yanındaki uzay sitelerinden en son haberler.</p>
 
-        <!-- Canlı yayın göstergesi: haberler gelince saat yazılır (JS) -->
-        <p class="canli-durum" id="canli-durum">
-          <span class="canli-durum__nokta" aria-hidden="true"></span>
-          <span class="canli-durum__etiket" id="canli-durum-etiket">Canlı</span>
-          <span class="canli-durum__metin" id="canli-durum-metin">Bağlanılıyor…</span>
-        </p>
+            <!-- Canlı yayın göstergesi: haberler gelince saat yazılır (JS) -->
+            <p class="canli-durum" id="canli-durum">
+              <span class="canli-durum__nokta" aria-hidden="true"></span>
+              <span class="canli-durum__etiket" id="canli-durum-etiket">Canlı</span>
+              <span class="canli-durum__metin" id="canli-durum-metin">Bağlanılıyor…</span>
+            </p>
 
-        <p class="not">Haberler uluslararası kaynaklardan İngilizce olarak alınmaktadır.</p>
+            <p class="not">Haberler uluslararası kaynaklardan İngilizce olarak alınmaktadır.</p>
+          </div>
+          <!-- HUD veri paneli: değerler JS ile hesaplanıp yazılır (Spaceflight News API cevabı) -->
+          <aside class="hud-panel hud-cerceve" id="hud-panel" aria-labelledby="hud-panel-baslik" aria-busy="true" data-durum="yukleniyor">
+            <h2 class="hud-panel__baslik" id="hud-panel-baslik">Akış özeti</h2>
+            <dl class="hud-panel__liste"></dl>
+          </aside>
+        </div>
       </section>
 
       <section class="bolum belir" aria-labelledby="haber-liste-baslik">
