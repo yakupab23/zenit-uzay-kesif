@@ -781,6 +781,11 @@ body::after {
   position: relative;
   isolation: isolate;            /* görsel z-index:-1 ile metnin arkasında kalsın */
   padding-block: var(--bosluk-5) var(--bosluk-6);
+  /* Parallax gezegeni aşağı kaydırınca sonraki bölüme binmesin:
+     yalnızca alt/üst kırpılır, sağ kenardan taşma (tasarımın parçası) kalır.
+     "clip" kaydırma kutusu oluşturmaz, bu yüzden x ekseni "visible" kalabilir. */
+  overflow-x: visible;
+  overflow-y: clip;
 }
 
 .giris__metin-alani {
@@ -3724,6 +3729,10 @@ html:has(.gezegen-detay[open]) {
     width: var(--gorsel-genislik);
     opacity: 1;
     transform: translateY(-50%);
+    /* Alt kenar yumuşak: kaydırınca gezegen ufkun arkasına "batar",
+       hero'nun altında sert bir kesik çizgi oluşmaz */
+    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 80%, transparent 100%);
   }
 
   .hud-etiketler {
