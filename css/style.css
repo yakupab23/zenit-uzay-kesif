@@ -302,17 +302,24 @@ p {
 
 
 /* ---------------------------------------------------------
-   4. YILDIZ ARKA PLANI (CSS ile çizilir, JS yalnızca kaydırır)
-   .uzay-arka ekrana sabit, içeriğin arkasında bir kutu. İçinde üç
-   yıldız katmanı (uzak → yakın: küçük/yoğun → büyük/seyrek).
-   - Süzülme: her katman kendi hızında yukarı kayar (transform).
-     Kayma mesafesi (--dongu) desenin tekrar boyunun (--karo) tam
-     katı olduğu için döngü başa sararken dikiş görünmez.
+   4. UZAY ARKA PLANI (CSS ile çizilir, JS yalnızca kaydırır)
+   .uzay-arka ekrana sabit, içeriğin arkasında bir kutu. İçinde
+   bulutsu lekeler ve üç yıldız katmanı (uzak → yakın: küçük/yoğun
+   → büyük/seyrek).
    - Parallax: ortak.js kaydırma miktarını katmanın hızıyla
-     (--parallax-hizi) çarpıp "translate" özelliğine yazar; uzak
-     katman yavaş, yakın katman hızlı kayar. Değer --karo'ya göre
-     modlandığından katman hiçbir zaman ekrandan kaçmaz.
-   - Katman boyu = ekran + en büyük kayma (süzülme + parallax).
+     (--parallax-hizi) çarpıp KATMANIN "translate" özelliğine yazar.
+   - Süzülme: yıldız deseni katmanın içindeki .yildiz-deseni
+     öğesinde çizilir ve KENDİ animasyonuyla yukarı kayar.
+     Parallax ile süzülme ayrı öğelerde, desen de ::before değil
+     gerçek bir alt öğe: tarayıcı bir öğenin stili değişince sözde
+     öğelerini de yeniden hesaplar; animasyonlu desen ::before'da
+     olsaydı her kaydırma karesinde animasyonu da yeniden kurulurdu
+     (ölçüldü: 4x yavaş işlemcide kaydırmada ~1,5 sn stil hesabı).
+     Animasyon karelerinde değişken (var) yok, değerler sabit: böylece
+     tamamen ekran kartında (GPU) çalışırlar.
+   - Kayma mesafesi desenin tekrar boyunun (--karo) tam katı:
+     döngü başa sararken dikiş görünmez. Parallax değeri de --karo'ya
+     göre modlanır. Katman boyu = ekran + süzülme + bir karo.
    --------------------------------------------------------- */
 .uzay-arka {
   position: fixed;
@@ -329,10 +336,15 @@ p {
   left: 0;
   width: 100%;
   height: calc(100% + var(--dongu) + var(--karo));
+  will-change: translate;     /* parallax kaymasını ekran kartı yapsın */
+}
+
+.yildiz-deseni {
+  position: absolute;
+  inset: 0;
   background-repeat: repeat;
   background-size: var(--karo-genislik) var(--karo);
   will-change: transform;
-  animation: yildiz-kaymasi var(--sure) linear infinite;
 }
 
 /* Uzak: en küçük ve yoğun yıldızlar, en yavaş */
@@ -340,14 +352,17 @@ p {
   --karo-genislik: 240px;
   --karo: 260px;
   --dongu: 520px;
-  --sure: 180s;
   --parallax-hizi: 0.03;
+}
+
+.yildiz-katmani--uzak .yildiz-deseni {
   background-image:
     radial-gradient(1px 1px at 20px 30px, var(--renk-yildiz-soluk), transparent),
     radial-gradient(1px 1px at 140px 80px, var(--renk-yildiz-soluk), transparent),
     radial-gradient(1px 1px at 90px 160px, var(--renk-yildiz), transparent),
     radial-gradient(1px 1px at 200px 210px, var(--renk-yildiz-soluk), transparent),
     radial-gradient(1px 1px at 60px 240px, var(--renk-yildiz-soluk), transparent);
+  animation: yildiz-kaymasi-uzak 180s linear infinite;
 }
 
 /* Orta */
@@ -355,14 +370,17 @@ p {
   --karo-genislik: 360px;
   --karo: 380px;
   --dongu: 760px;
-  --sure: 180s;
   --parallax-hizi: 0.07;
+  opacity: 0.85;
+}
+
+.yildiz-katmani--orta .yildiz-deseni {
   background-image:
     radial-gradient(1px 1px at 70px 50px, var(--renk-yildiz), transparent),
     radial-gradient(1.5px 1.5px at 250px 140px, var(--renk-yildiz-soluk), transparent),
     radial-gradient(1px 1px at 150px 300px, var(--renk-yildiz), transparent),
     radial-gradient(1.5px 1.5px at 320px 350px, var(--renk-yildiz-soluk), transparent);
-  opacity: 0.85;
+  animation: yildiz-kaymasi-orta 180s linear infinite;
 }
 
 /* Yakın: büyük, seyrek, renkli ve göz kırpan yıldızlar; en hızlı */
@@ -370,8 +388,10 @@ p {
   --karo-genislik: 480px;
   --karo: 440px;
   --dongu: 880px;
-  --sure: 150s;
   --parallax-hizi: 0.13;
+}
+
+.yildiz-katmani--yakin .yildiz-deseni {
   background-image:
     radial-gradient(1.5px 1.5px at 50px 120px, var(--renk-yildiz), transparent),
     radial-gradient(2px 2px at 310px 40px, var(--renk-camgobegi), transparent),
@@ -379,13 +399,21 @@ p {
     radial-gradient(2px 2px at 180px 380px, var(--renk-mor), transparent);
   opacity: 0.8;
   animation:
-    yildiz-kaymasi var(--sure) linear infinite,
+    yildiz-kaymasi-yakin 150s linear infinite,
     goz-kirpma 6s ease-in-out infinite alternate;
 }
 
-@keyframes yildiz-kaymasi {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(0, calc(-1 * var(--dongu)), 0); }
+/* Mesafeler: --dongu ile aynı (520 = 2 × 260, 760 = 2 × 380, 880 = 2 × 440) */
+@keyframes yildiz-kaymasi-uzak {
+  to { transform: translate3d(0, -520px, 0); }
+}
+
+@keyframes yildiz-kaymasi-orta {
+  to { transform: translate3d(0, -760px, 0); }
+}
+
+@keyframes yildiz-kaymasi-yakin {
+  to { transform: translate3d(0, -880px, 0); }
 }
 
 @keyframes goz-kirpma {
@@ -398,51 +426,48 @@ p {
    radial-gradient ile verilir: bir kez çizilir, sonra yalnızca
    transform değişir (her karede bulanıklık hesabı yok). */
 .bulutsu-leke {
-  --x: 0;
-  --y: 0;
-  --olcek: 1.15;
   position: absolute;
   width: var(--boy);
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--leke-renk), transparent);
   will-change: transform;
-  animation: leke-suzulme var(--sure) ease-in-out infinite alternate;
 }
 
 .bulutsu-leke--mor {
   --leke-renk: var(--renk-bulutsu-mor);
   --boy: 75vmax;
-  --sure: 48s;
-  --x: -14vmax;
-  --y: 12vmax;
   top: -32vmax;
   right: -26vmax;
+  animation: leke-suzulme-mor 48s ease-in-out infinite alternate;
 }
 
 .bulutsu-leke--camgobegi {
   --leke-renk: var(--renk-bulutsu-camgobegi);
   --boy: 65vmax;
-  --sure: 62s;
-  --x: 16vmax;
-  --y: -10vmax;
   top: 20vh;
   left: -30vmax;
+  animation: leke-suzulme-camgobegi 62s ease-in-out infinite alternate;
 }
 
 .bulutsu-leke--lacivert {
   --leke-renk: var(--renk-bulutsu-lacivert);
   --boy: 55vmax;
-  --sure: 75s;
-  --x: -18vmax;
-  --y: -14vmax;
-  --olcek: 0.85;
   bottom: -28vmax;
   right: 5vw;
+  animation: leke-suzulme-lacivert 75s ease-in-out infinite alternate;
 }
 
-@keyframes leke-suzulme {
-  to { transform: translate3d(var(--x), var(--y), 0) scale(var(--olcek)); }
+@keyframes leke-suzulme-mor {
+  to { transform: translate3d(-14vmax, 12vmax, 0) scale(1.15); }
+}
+
+@keyframes leke-suzulme-camgobegi {
+  to { transform: translate3d(16vmax, -10vmax, 0) scale(1.15); }
+}
+
+@keyframes leke-suzulme-lacivert {
+  to { transform: translate3d(-18vmax, -14vmax, 0) scale(0.85); }
 }
 
 /* Telefon ve dokunmatik ekran (performans): en fazla 2 leke, daha
