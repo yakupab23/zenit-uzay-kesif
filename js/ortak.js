@@ -141,8 +141,11 @@
         }
       });
     }, {
+      // Öğenin üst kenarı ekranın alt %8'lik kısmını geçince belirir.
+      // Eşik 0: çok uzun bölümlerin (ör. zaman çizelgesi) %10'u hiçbir
+      // zaman aynı anda ekrana sığmadığı için oran eşiği kullanılmaz.
       rootMargin: "0px 0px -8% 0px",
-      threshold: 0.1
+      threshold: 0
     });
 
     Uzay.belirmeyiIzle = (oge) => gozlemci.observe(oge);
