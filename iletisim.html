@@ -68,7 +68,110 @@
 
       <section class="bolum belir" aria-labelledby="form-baslik">
         <h2 id="form-baslik" class="gorsel-gizli">Gözlem formu</h2>
-        <!-- Form 9. adımda eklenecek -->
+
+        <div class="form-duzeni">
+          <div class="form-duzeni__ana">
+            <!-- Taslak geri yüklendiğinde görünür (JS) -->
+            <div class="taslak-bildirimi" id="taslak-bildirimi" role="status" hidden>
+              <p class="taslak-bildirimi__metin" id="taslak-bildirimi-metin"></p>
+              <button class="dugme dugme--ikincil taslak-bildirimi__dugme" type="button" id="taslak-temizle">Taslağı temizle</button>
+            </div>
+
+            <!-- novalidate: tarayıcının kendi balonları yerine alanların altında
+                 Türkçe mesajlar gösterilir; HTML nitelikleri yine de kurallardır. -->
+            <form class="gozlem-formu hud-cerceve" id="gozlem-formu" novalidate>
+              <p class="gozlem-formu__ozet" id="form-ozet" role="alert" hidden></p>
+
+              <div class="gozlem-formu__izgara">
+                <div class="alan">
+                  <label class="alan__etiket" for="ad">Ad soyad</label>
+                  <input class="alan__girdi" type="text" id="ad" name="ad" required minlength="3" maxlength="60" autocomplete="name" aria-describedby="ad-hata">
+                  <p class="alan__hata" id="ad-hata"></p>
+                </div>
+
+                <div class="alan">
+                  <label class="alan__etiket" for="eposta">E-posta</label>
+                  <input class="alan__girdi" type="email" id="eposta" name="eposta" required maxlength="100" autocomplete="email" placeholder="ad@ornek.com" aria-describedby="eposta-hata">
+                  <p class="alan__hata" id="eposta-hata"></p>
+                </div>
+
+                <div class="alan">
+                  <label class="alan__etiket" for="tarih">Gözlem tarihi</label>
+                  <input class="alan__girdi" type="date" id="tarih" name="tarih" required min="1900-01-01" aria-describedby="tarih-hata">
+                  <p class="alan__hata" id="tarih-hata"></p>
+                </div>
+
+                <div class="alan">
+                  <label class="alan__etiket" for="tur">Gözlem türü</label>
+                  <select class="alan__girdi secim-kutusu" id="tur" name="tur" required aria-describedby="tur-hata">
+                    <option value="">Seçin…</option>
+                    <option value="meteor">Meteor / ateş topu</option>
+                    <option value="gezegen">Parlak bir gezegen</option>
+                    <option value="ay">Ay</option>
+                    <option value="uydu">Uydu veya uzay istasyonu</option>
+                    <option value="bilinmeyen">Tanımlanamayan cisim</option>
+                  </select>
+                  <p class="alan__hata" id="tur-hata"></p>
+                </div>
+
+                <div class="alan alan--genis">
+                  <label class="alan__etiket" for="konum">Gözlem yeri</label>
+                  <input class="alan__girdi" type="text" id="konum" name="konum" required minlength="2" maxlength="80" autocomplete="address-level2" placeholder="ör. Eskişehir, Odunpazarı" aria-describedby="konum-hata">
+                  <p class="alan__hata" id="konum-hata"></p>
+                </div>
+
+                <div class="alan alan--genis">
+                  <div class="alan__ust">
+                    <label class="alan__etiket" for="aciklama">Ne gördün?</label>
+                    <span class="alan__sayac" id="aciklama-sayac">0 / 500</span>
+                  </div>
+                  <textarea class="alan__girdi alan__girdi--metin" id="aciklama" name="aciklama" rows="6" required minlength="20" maxlength="500" placeholder="Saat kaçta, gökyüzünün hangi yönünde, ne kadar süre gördün? Rengi, parlaklığı, hareketi nasıldı?" aria-describedby="aciklama-ipucu aciklama-hata"></textarea>
+                  <p class="alan__ipucu" id="aciklama-ipucu">En az 20, en fazla 500 karakter.</p>
+                  <p class="alan__hata" id="aciklama-hata"></p>
+                </div>
+
+                <div class="alan alan--genis">
+                  <div class="onay-kutusu">
+                    <input class="onay-kutusu__girdi" type="checkbox" id="onay" name="onay" required aria-describedby="onay-hata">
+                    <label class="onay-kutusu__etiket" for="onay">Bu bilgilerin yalnızca gözlem bildirimi için kullanılmasını kabul ediyorum.</label>
+                  </div>
+                  <p class="alan__hata" id="onay-hata"></p>
+                </div>
+              </div>
+
+              <div class="gozlem-formu__alt">
+                <button class="dugme dugme--birincil" type="submit" id="gonder-dugmesi">
+                  <span id="gonder-metni">Bildirimi gönder</span>
+                  <span class="dugme__ok" aria-hidden="true">→</span>
+                </button>
+                <p class="gozlem-formu__taslak-durumu" id="taslak-durumu">Taslağın bu tarayıcıda otomatik kaydedilir.</p>
+              </div>
+
+              <p class="gozlem-formu__not">Bu bir okul projesidir: form hiçbir sunucuya gönderilmez, taslak yalnızca bu tarayıcıda saklanır.</p>
+            </form>
+
+            <!-- Başarılı gönderimden sonra formun yerine gösterilir (JS doldurur) -->
+            <div class="basari-karti hud-cerceve" id="basari-karti" hidden>
+              <p class="basari-karti__etiket">Bildirim alındı</p>
+              <h3 class="basari-karti__baslik" id="basari-baslik" tabindex="-1"></h3>
+              <p class="basari-karti__metin">Gözlemin aşağıdaki bilgilerle kaydedildi. (Gösterim: veriler hiçbir sunucuya gönderilmedi.)</p>
+              <dl class="basari-karti__ozet" id="basari-ozet"></dl>
+              <button class="dugme dugme--ikincil" type="button" id="yeni-bildirim">Yeni bildirim</button>
+            </div>
+          </div>
+
+          <aside class="ipucu-kutusu hud-cerceve" aria-labelledby="ipucu-baslik">
+            <p class="ust-etiket">Gözlem rehberi</p>
+            <h3 class="ipucu-kutusu__baslik" id="ipucu-baslik">İyi bir bildirim için</h3>
+            <ol class="ipucu-kutusu__liste">
+              <li><strong>Zamanı not et.</strong> Tarihi ve mümkünse saati, dakikasıyla birlikte yaz.</li>
+              <li><strong>Yönü belirt.</strong> Kuzey, güney, doğu, batı ya da ufuktan yaklaşık kaç derece yukarıda olduğunu söyle. Tam tepen, yani zenit, 90°'dir.</li>
+              <li><strong>Hareketi anlat.</strong> Cisim duruyor muydu, yavaş mı kayıyordu, bir anda mı söndü?</li>
+              <li><strong>Rengi ve parlaklığı yaz.</strong> Yanındaki yıldızlarla karşılaştırmak işe yarar.</li>
+            </ol>
+            <p class="ipucu-kutusu__not">Uluslararası Uzay İstasyonu gökyüzünde yanıp sönmeden, birkaç dakika boyunca düz bir çizgide ilerleyen parlak bir nokta gibi görünür.</p>
+          </aside>
+        </div>
       </section>
   </main>
 
