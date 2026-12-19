@@ -72,7 +72,17 @@
     }
 
     sayaciGuncelle();
-    setInterval(sayaciGuncelle, 1000);
+    // Sekme arka plandayken boşa çalışmasın; geri gelince hemen düzelsin
+    setInterval(() => {
+      if (!document.hidden) {
+        sayaciGuncelle();
+      }
+    }, 1000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        sayaciGuncelle();
+      }
+    });
   }
 
 

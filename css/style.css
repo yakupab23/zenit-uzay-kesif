@@ -4664,6 +4664,25 @@ html:has(.gezegen-detay[open]) {
 
 
 /* ---------------------------------------------------------
+   Görünmeyen animasyonlar durur (ortak.js, bölüm 7)
+   .animasyon-durdu → öğe ekran dışında; .sayfa-gizli → sekme arka
+   planda. Kurallar dosyanın sonunda: aynı özgüllükteki animasyon
+   tanımlarını sıra gereği geçersiz kılar.
+   --------------------------------------------------------- */
+.animasyon-durdu,
+.animasyon-durdu::before,
+.animasyon-durdu::after,
+.animasyon-durdu *,
+.animasyon-durdu *::before,
+.animasyon-durdu *::after,
+.sayfa-gizli *,
+.sayfa-gizli *::before,
+.sayfa-gizli *::after {
+  animation-play-state: paused;
+}
+
+
+/* ---------------------------------------------------------
    12. HAREKET AZALTMA
    Kullanıcı işletim sisteminde "hareketi azalt" seçtiyse
    animasyonlar durur, geçişler neredeyse anlık olur.

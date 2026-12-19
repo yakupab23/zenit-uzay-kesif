@@ -500,7 +500,17 @@
 
   /* BAŞLAT */
   gokPaneliniGuncelle();
-  window.setInterval(gokPaneliniGuncelle, 30 * 1000);   // saat güncel kalsın
+  // Saat güncel kalsın; sekme arka plandayken boşa çalışmasın
+  window.setInterval(() => {
+    if (!document.hidden) {
+      gokPaneliniGuncelle();
+    }
+  }, 30 * 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      gokPaneliniGuncelle();
+    }
+  });
   alanlar.tarih.max = bugununTarihi();   // takvimde gelecek günler seçilemesin
   olaylariBagla();
   taslagiYukle();

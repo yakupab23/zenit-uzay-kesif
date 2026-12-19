@@ -6,6 +6,7 @@
      4. Yatay kayan filtre şeritleri (telefonda kenar solması, klavye)
      5. Katmanlı yıldız parallax'ı (kaydırınca katmanlar farklı hızda)
      6. Kartlarda 3B eğilme + imleci izleyen ışık (yalnız fareli cihaz)
+     7. Görünmeyen animasyonları durdurma (ekran dışı / gizli sekme)
    Her parça ayrı başlatılır; biri hata verse bile diğerleri
    çalışmaya devam eder.
    ========================================================= */
@@ -395,9 +396,41 @@
 
 
   /* ---------------------------------------------------------
+     7. GÖRÜNMEYEN ANİMASYONLARI DURDURMA
+     - Sonsuz dönen animasyonu olan öğeler (radar, dönen Jüpiter,
+       HUD paneli, canlı göstergeler, zaman çizelgesindeki roket)
+       ekrandan çıkınca "animasyon-durdu" sınıfını alır; CSS içlerindeki
+       animasyonları duraklatır (IntersectionObserver).
+     - Sekme arka plana geçince <html> "sayfa-gizli" sınıfını alır;
+       ekrana sabit katmanlar (yıldızlar, bulutsu lekeler) dahil her
+       şey durur (visibilitychange). Sayaç gibi JS döngüleri de
+       document.hidden'a bakıp boşa çalışmaz (anasayfa.js, iletisim.js).
+     --------------------------------------------------------- */
+  const DONGULU_OGELER = ".radar, .giris__gorsel, .hud-panel, .canli-nokta, .canli-durum, .zaman-cizelgesi";
+
+  function animasyonDurdurmayiKur() {
+    const kok = document.documentElement;
+    document.addEventListener("visibilitychange", () => {
+      kok.classList.toggle("sayfa-gizli", document.hidden);
+    });
+
+    if (!("IntersectionObserver" in window)) {
+      return;
+    }
+    const gozlemci = new IntersectionObserver((girdiler) => {
+      girdiler.forEach((girdi) => {
+        girdi.target.classList.toggle("animasyon-durdu", !girdi.isIntersecting);
+      });
+    }, { rootMargin: "100px 0px" });   // ekrana girmeden az önce başlasın
+
+    document.querySelectorAll(DONGULU_OGELER).forEach((oge) => gozlemci.observe(oge));
+  }
+
+
+  /* ---------------------------------------------------------
      BAŞLAT: her parça kendi try/catch'i içinde
      --------------------------------------------------------- */
-  [menuyuKur, temayiKur, belirmeyiKur, filtreSeritleriniKur, yildizParallaxiniKur, egilmeyiKur].forEach((kurulum) => {
+  [menuyuKur, temayiKur, belirmeyiKur, filtreSeritleriniKur, yildizParallaxiniKur, egilmeyiKur, animasyonDurdurmayiKur].forEach((kurulum) => {
     try {
       kurulum();
     } catch (hata) {
