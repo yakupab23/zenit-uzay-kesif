@@ -822,7 +822,7 @@ body::after {
 }
 
 .giris h1 {
-  /* "KALDIR." ≈ 7,5em genişliğinde; tek satıra sığsın */
+  /* İki satır: "GÖĞÜN" / "TEPESİ."; uzun satır tek satıra sığsın */
   font-size: clamp(2.5rem, 11vw, 5.75rem);
   line-height: 1.1;
   /* Gradyan yazı yalnızca kutunun içini boyar; üst/alt dolgu
