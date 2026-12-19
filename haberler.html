@@ -63,14 +63,59 @@
       <section class="sayfa-basi" aria-labelledby="sayfa-baslik">
         <p class="ust-etiket">Canlı akış</p>
         <h1 id="sayfa-baslik">Uzay haberleri</h1>
+        <p>Roket fırlatmalarından yeni keşiflere, dünyanın dört bir yanındaki uzay sitelerinden en son haberler.</p>
+
+        <!-- Canlı yayın göstergesi: haberler gelince saat yazılır (JS) -->
+        <p class="canli-durum" id="canli-durum">
+          <span class="canli-durum__nokta" aria-hidden="true"></span>
+          <span class="canli-durum__etiket" id="canli-durum-etiket">Canlı</span>
+          <span class="canli-durum__metin" id="canli-durum-metin">Bağlanılıyor…</span>
+        </p>
+
         <p class="not">Haberler uluslararası kaynaklardan İngilizce olarak alınmaktadır.</p>
       </section>
 
       <section class="bolum belir" aria-labelledby="haber-liste-baslik">
         <h2 id="haber-liste-baslik" class="gorsel-gizli">Haber listesi</h2>
-        <div class="arac-cubugu" id="haber-arac-cubugu"></div>
-        <div class="haber-izgarasi" id="haber-listesi" aria-live="polite"></div>
-        <div class="daha-fazla" id="daha-fazla-alani"></div>
+
+        <form class="arac-cubugu arac-cubugu--sade" id="haber-arac-cubugu" role="search" aria-label="Haberleri ara ve filtrele">
+          <div class="arac-cubugu__alan arac-cubugu__alan--arama">
+            <label class="alan-etiketi" for="haber-ara">Ara</label>
+            <div class="arama-kutusu">
+              <svg class="arama-kutusu__ikon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input class="arama-kutusu__girdi" type="search" id="haber-ara" name="ara" placeholder="ör. Starship, Mars, Artemis" autocomplete="off" spellcheck="false" disabled>
+            </div>
+          </div>
+
+          <fieldset class="arac-cubugu__alan arac-cubugu__alan--filtre">
+            <legend class="alan-etiketi">Haber sitesi</legend>
+            <!-- "Tümü" sabit; site düğmeleri gelen haberlerden oluşturulur (JS) -->
+            <div class="filtre-grubu" id="haber-filtreleri">
+              <button class="filtre filtre--etkin" type="button" data-site="" aria-pressed="true" disabled>Tümü <span class="filtre__sayi" id="haber-tumu-sayi"></span></button>
+            </div>
+          </fieldset>
+        </form>
+
+        <p class="sonuc-sayisi" id="haber-sonuc-sayisi" aria-live="polite"></p>
+        <div class="haber-izgarasi" id="haber-listesi"></div>
+
+        <div class="bos-sonuc hud-cerceve" id="haber-bos" hidden>
+          <p class="bos-sonuc__baslik" id="haber-bos-baslik"></p>
+          <p class="bos-sonuc__ipucu">Aramayı değiştirmeyi, filtreleri temizlemeyi ya da daha fazla haber yüklemeyi deneyin.</p>
+          <button class="dugme dugme--ikincil" type="button" id="haber-temizle">Filtreleri temizle</button>
+        </div>
+
+        <!-- Daha fazla yükle: API'nin "next" bağlantısıyla sonraki haberler -->
+        <div class="daha-fazla" id="daha-fazla-alani" hidden>
+          <button class="dugme dugme--birincil" type="button" id="daha-fazla-dugmesi">
+            <span id="daha-fazla-metin">Daha fazla haber yükle</span>
+            <span class="dugme__ok" aria-hidden="true">↓</span>
+          </button>
+          <p class="daha-fazla__durum" id="daha-fazla-durum" role="status"></p>
+        </div>
       </section>
   </main>
 
