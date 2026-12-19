@@ -89,19 +89,48 @@
       </section>
 
       <section class="bolum belir" id="one-cikan-gezegenler" aria-labelledby="one-cikan-baslik">
-        <h2 id="one-cikan-baslik">Öne çıkan gezegenler</h2>
-        <div class="kart-seridi" id="one-cikan-liste" aria-live="polite"></div>
+        <div class="bolum__ust">
+          <div class="bolum__baslik-alani">
+            <p class="ust-etiket">Güneş Sistemi</p>
+            <h2 id="one-cikan-baslik">Öne çıkan gezegenler</h2>
+            <p class="bolum__aciklama" id="one-cikan-aciklama">Bir gezegene dokun, ayrıntıları gezegenler sayfasında açılsın.</p>
+          </div>
+          <!-- Şeridi kartı kartı kaydıran düğmeler (telefonda parmakla kaydırılır) -->
+          <div class="serit-dugmeleri">
+            <button class="serit-dugmesi" type="button" id="serit-geri" aria-controls="one-cikan-liste" aria-label="Önceki gezegenler" disabled>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button class="serit-dugmesi" type="button" id="serit-ileri" aria-controls="one-cikan-liste" aria-label="Sonraki gezegenler" disabled>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <!-- Yatay kayan "film şeridi": kartlar data.json'dan oluşturulur (JS) -->
+        <div class="kart-seridi" id="one-cikan-liste" tabindex="0" aria-label="Öne çıkan gezegenler, yatay kaydırılabilir"></div>
         <a class="bolum__baglanti" href="gezegenler.html">Tüm gezegenler</a>
       </section>
 
       <section class="bolum belir" id="son-haberler" aria-labelledby="son-haberler-baslik">
-        <h2 id="son-haberler-baslik">Son haberler</h2>
-        <div class="haber-onizleme" id="haber-onizleme-liste" aria-live="polite"></div>
+        <div class="bolum__ust">
+          <div class="bolum__baslik-alani">
+            <p class="ust-etiket">Canlı akış</p>
+            <h2 id="son-haberler-baslik">Son haberler</h2>
+          </div>
+        </div>
+        <!-- Spaceflight News API'den son 4 haber, akış listesi olarak (JS) -->
+        <div class="haber-akisi" id="haber-onizleme-liste"></div>
         <a class="bolum__baglanti" href="haberler.html">Tüm haberler</a>
       </section>
 
       <section class="bolum belir" id="donum-noktalari" aria-labelledby="donum-baslik">
-        <h2 id="donum-baslik">Uzay tarihinin dönüm noktaları</h2>
+        <div class="bolum__ust">
+          <div class="bolum__baslik-alani">
+            <p class="ust-etiket">Üç büyük adım</p>
+            <h2 id="donum-baslik">Uzay tarihinin dönüm noktaları</h2>
+          </div>
+        </div>
+        <!-- data.json'daki üç görev: yatay mini zaman çizelgesi (JS) -->
+        <div class="donum-seridi" id="donum-liste"></div>
         <a class="bolum__baglanti" href="gorevler.html">Zaman çizelgesini aç</a>
       </section>
 
